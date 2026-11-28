@@ -1,0 +1,16 @@
+/* Search box for the History and Starlist tabs from target-search.js. Remove this file, target-search.js and its hook in app.js to drop the search. */
+.input-container #target_search {
+    height: 30px;
+    padding: 4px 8px;
+    font-size: 0.875rem;
+}
+
+.input-container #target_search::placeholder { color: var(--muted); }
+
+.input-container :is(#target_history, #starlist)[data-no-matches]::before {
+    content: 'No matches';
+    display: block;
+    padding: 6px 10px;
+    color: var(--muted);
+    font-size: 0.875rem;
+}

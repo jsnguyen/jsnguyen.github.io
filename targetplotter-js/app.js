@@ -3,6 +3,7 @@ import {renderPlot} from './plot.js';
 import {renderEmptyPlot} from './empty-plot.js';
 import {createTargetHistory} from './history.js';
 import {createStarlist} from './starlist.js';
+import {createTargetSearch} from './target-search.js';
 
 const targetName = document.querySelector('#target_name_input');
 const raInput = document.querySelector('#ra_input');
@@ -84,6 +85,7 @@ createStarlist(document.querySelector('#target_history'), target => {
     targetName.value = target.name;
     changeTargetName(true);
 });
+createTargetSearch([document.querySelector('#target_history'), document.querySelector('#starlist')]);
 
 function displayTimeZone() {
     return timezoneMode.value === 'local' ? browserZone : timezoneMode.value;
