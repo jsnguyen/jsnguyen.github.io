@@ -56,6 +56,7 @@ export function createTargetHistory(list, onSelect) {
         const previousIndex = Array.from(list.children).indexOf(focusedRow);
         const items = records.map(record => {
             const item = document.createElement('li');
+            Object.assign(item.dataset, {name: record.name, ra: record.ra, dec: record.dec});
             const button = document.createElement('button');
             button.type = 'button';
             button.textContent = record.name;

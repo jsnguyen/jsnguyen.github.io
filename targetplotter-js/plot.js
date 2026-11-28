@@ -6,9 +6,11 @@ import {createCurrentTimeMarker} from './current-time.js';
 import {createRemainingTime} from './remaining-time.js';
 import {createPosition} from './position.js';
 import {createNowReadout} from './now-readout.js';
+import {airmassAxis, airmassAxisSize} from './airmass-axis.js';
+import {createMultiPlot} from './multi-plot.js';
 
 export const visibilityColors = ['#d64242', '#d69f18', '#27a963'];
-export const skyColors = ['#e6f2fc', '#c9c9c9'];
+export const skyColors = ['#e8f1fa', '#d3d8df'];
 export const panels = [['az', 'Azimuth [°]'], ['alt', 'Altitude [°]'], ['rate', 'Field rotation [°/min]']];
 const rotationFormat = new Intl.NumberFormat('en-US', {minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: 'exceptZero', useGrouping: false});
 
@@ -49,7 +51,7 @@ function drawSky(plot, bands) {
     ctx.restore();
 }
 
-function panelValue(row, field) {
+export function panelValue(row, field) {
     return field === 'rate' && row.rate != null ? row.rate * 60 : row[field];
 }
 
@@ -62,6 +64,7 @@ function drawTrack(plot, samples, field) {
     ctx.clip();
     ctx.lineWidth = 2.5 * ctx.canvas.width / plot.width;
     ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
     let color = null;
     let connected = false;
     for (let i = 1; i < samples.length; i++) {
@@ -92,25 +95,26 @@ function ticksBetween(min, max, step) {
     return ticks;
 }
 
-export function makePanel(parent, samples, times, field, label, bands, timeAxis) {
+export function makePanel(parent, samples, times, field, label, bands, timeAxis, multi = null) {
     const values = samples.map(row => panelValue(row, field));
     const isBottom = field === 'rate';
     let range = field === 'az' ? [0, 360] : [0, 90];
     if (isBottom) {
-        const min = values.reduce((a, b) => b === null ? a : Math.min(a, b), 0);
-        const max = values.reduce((a, b) => b === null ? a : Math.max(a, b), 0);
+        const all = multi ? multi.values(field) : values;
+        const min = all.reduce((a, b) => b === null ? a : Math.min(a, b), 0);
+        const max = all.reduce((a, b) => b === null ? a : Math.max(a, b), 0);
         range = max - min < 0.1 ? [-0.1, 0.1] : uPlot.rangeNum(min, max, 0.05, false);
     }
-    const grid = {stroke: '#aaa', width: 0.5};
-    const rightPadding = 17;
-    const axis = {grid, stroke: '#222', font: '11px Arial', labelFont: '12px Arial', ticks: {size: 3, stroke: '#777'}};
+    const grid = {stroke: '#a9b1bb', width: 0.5};
+    const rightPadding = 6;
+    const axis = {grid, stroke: '#2b3038', font: '11px Arial', labelFont: '12px Arial', ticks: {size: 3, stroke: '#8a929c'}};
     const xAxis = {...axis, splits: (plot, axis, min, max) => timeAxis.splits(min, max, plot.width), size: isBottom ? 20 : 0};
     xAxis.values = (plot, ticks) => {
         if (!isBottom) return ticks.map(() => '');
         const labels = timeAxis.labels(ticks, plot.width);
         if (labels.length && timeAxis.uses12Hour()) {
             // A centered AM/PM label can extend beyond sunrise at the right edge.
-            const room = rightPadding + plot.valToPos(times.at(-1), 'x') - plot.valToPos(ticks.at(-1), 'x');
+            const room = rightPadding + airmassAxisSize + plot.valToPos(times.at(-1), 'x') - plot.valToPos(ticks.at(-1), 'x');
             plot.ctx.save();
             plot.ctx.font = axis.font;
             if (plot.ctx.measureText(labels.at(-1)).width / 2 > room) labels[labels.length - 1] = '';
@@ -127,11 +131,11 @@ export function makePanel(parent, samples, times, field, label, bands, timeAxis)
     }
 
     return new uPlot({
-        width: parent.clientWidth, height: isBottom ? 162 : 128, padding: [10, rightPadding, 6, 0],
+        width: parent.clientWidth, height: isBottom ? 162 : (multi && field === 'alt' ? 220 : 128), padding: [10, rightPadding, 6, 0],
         scales: {x: {time: false, range: [times[0], times.at(-1)]}, y: {range}},
-        axes: [xAxis, yAxis], series: [{}, {paths: () => null, points: {show: false}}],
+        axes: [xAxis, yAxis, airmassAxis(field, axis)], series: [{}, {paths: () => null, points: {show: false}}],
         cursor: {show: false}, legend: {show: false}, select: {show: false},
-        hooks: {drawClear: [plot => drawSky(plot, bands)], draw: [plot => drawTrack(plot, samples, field)]}
+        hooks: {drawClear: [plot => drawSky(plot, bands)], draw: [plot => multi ? multi.draw(plot, field) : drawTrack(plot, samples, field)]}
     }, [times, values], parent);
 }
 
@@ -230,11 +234,13 @@ export function renderPlot(container, night, title, dateISO, zone, nowToggle, op
     const bands = backgroundBands(samples);
     const details = container.querySelector('#plot-details');
     const figure = add(container.querySelector('#plot-surface'), 'figure', 'plot-figure');
-    const titleText = title + ' visibility on ' + dateISO + ' UTC';
+    const multi = options.overlays?.length ? createMultiPlot([{name: title, night}, ...options.overlays], night.isKeck) : null;
+    const titleText = (multi ? 'Visibility' : title + ' visibility') + ' on ' + dateISO + ' UTC';
     const caption = add(figure, 'figcaption', 'plot-title plot-text', titleText);
     const keys = add(figure, 'div', 'plot-keys');
     const labels = [['Not visible', visibilityColors[0]], ['Vignetted', visibilityColors[1]], ['Visible', visibilityColors[2]], ['Twilight', skyColors[0]], ['Night', skyColors[1]]];
-    for (const [label, color] of labels) {
+    multi?.addKeys(keys);
+    for (const [label, color] of multi ? [] : labels) {
         if (label === 'Vignetted' && !night.isKeck) continue;
         const key = add(keys, 'span', 'plot-key');
         add(key, 'i', 'plot-swatch').style.backgroundColor = color;
@@ -243,7 +249,7 @@ export function renderPlot(container, night, title, dateISO, zone, nowToggle, op
 
     const charts = add(figure, 'div', 'plot-panels');
     const timeAxis = createTimeAxis(samples, () => options.axisMode, () => zone, () => options.showDates, () => options.use12Hour);
-    const plots = panels.map(([field, label]) => makePanel(charts, samples, times, field, label, bands, timeAxis));
+    const plots = panels.map(([field, label]) => makePanel(charts, samples, times, field, label, bands, timeAxis, multi));
     const axisCaption = add(figure, 'div', 'plot-axis-caption plot-text', timeAxis.caption());
 
     const readout = add(details, 'output', 'plot-readout');
@@ -278,7 +284,7 @@ export function renderPlot(container, night, title, dateISO, zone, nowToggle, op
     const moonValue = addField(coordinateGroup, 'moon', 'Moon sep.');
     const position = createPosition(details, samples);
     const footer = add(details, 'div', 'plot-summary');
-    add(footer, 'h2', 'details-heading plot-text', 'Observing summary');
+    add(footer, 'h2', 'details-heading plot-text', multi ? 'Observing summary for ' + title : 'Observing summary');
     const eventTime = time => formatEventTime(time, zone, options.showDates, options.use12Hour);
     const summary = createObservingSummary(footer, night, eventTime);
     const remaining = createRemainingTime(summary.visible, night.windows, nowToggle);
@@ -286,12 +292,14 @@ export function renderPlot(container, night, title, dateISO, zone, nowToggle, op
     moonValue.parentElement.title = 'Target–Moon separation and whether the Moon’s center is above the local horizon.';
     const cursors = plots.map(plot => add(plot.over, 'div', 'plot-cursor'));
     const dots = cursors.map(cursor => add(cursor, 'i', 'plot-dot'));
+    multi?.attach(plots, cursors, readout);
     let selected = null;
 
     function showRow(row, live = false, marked = true) {
         const clock = row ? formatClock(row.time, zone) : null;
         clockHeading.textContent = (live ? 'Now' : 'Time') + ' (' + (clock?.zone || initialClockZone) + ')';
         position.show(row);
+        multi?.show(row);
         for (let i = 0; i < plots.length; i++) {
             const cursor = cursors[i];
             cursor.hidden = !row || !marked;
@@ -404,6 +412,7 @@ export function renderPlot(container, night, title, dateISO, zone, nowToggle, op
             currentTime.destroy();
             interval.destroy();
             position.destroy();
+            multi?.destroy();
             plots.forEach(plot => plot.destroy());
             figure.remove();
             readout.remove();

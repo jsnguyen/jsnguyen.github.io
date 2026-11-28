@@ -116,6 +116,7 @@ export function createStarlist(historyList, onSelect) {
         list.dataset.empty = starlist ? `No targets found in ${starlist.file}` : 'No starlist imported';
         list.replaceChildren(...targets.map(target => {
             const item = document.createElement('li');
+            Object.assign(item.dataset, {name: target.name, ra: target.ra, dec: target.dec});
             const button = document.createElement('button');
             button.type = 'button';
             button.textContent = target.name;

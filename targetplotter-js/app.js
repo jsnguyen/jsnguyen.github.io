@@ -4,6 +4,7 @@ import {renderEmptyPlot} from './empty-plot.js';
 import {createTargetHistory} from './history.js';
 import {createStarlist} from './starlist.js';
 import {createTargetSearch} from './target-search.js';
+import {createPlotTargets} from './plot-targets.js';
 
 const targetName = document.querySelector('#target_name_input');
 const raInput = document.querySelector('#ra_input');
@@ -86,6 +87,7 @@ createStarlist(document.querySelector('#target_history'), target => {
     changeTargetName(true);
 });
 createTargetSearch([document.querySelector('#target_history'), document.querySelector('#starlist')]);
+const plotTargets = createPlotTargets([document.querySelector('#target_history'), document.querySelector('#starlist')], () => makePlot(false));
 
 function displayTimeZone() {
     return timezoneMode.value === 'local' ? browserZone : timezoneMode.value;
@@ -182,10 +184,18 @@ function makePlot(rememberTarget = true) {
         const title = name || `RA ${formatAngle(ra, true)}, Dec ${formatAngle(dec, false)}`;
         const base = name.replace(/\s+/g, '_').replace(/[<>:"/\\|?*]/g, '') || 'target';
         const night = computeNight(ra, dec, date, lat, lon);
+        plotTargets.setMain(name);
+        const overlays = plotTargets.others().flatMap(target => {
+            try {
+                return [{name: target.name, night: computeNight(parseAngle(target.ra, true), parseAngle(target.dec, false), date, lat, lon)}];
+            } catch {
+                return [];
+            }
+        });
         status.textContent = '';
         hideEmptyPlot();
-        const view = renderPlot(chart, night, title, date, displayTimeZone(), nowToggle, {axisMode: axisMode(), showDates: showDates.checked, use12Hour: use12Hour.checked});
-        plotted = {view, date, start: Math.ceil(night.samples[0].time), end: Math.floor(night.samples.at(-1).time), inputs: inputs.map(input => input.value.trim()), filename: `${base}_${date}.png`};
+        const view = renderPlot(chart, night, title, date, displayTimeZone(), nowToggle, {axisMode: axisMode(), showDates: showDates.checked, use12Hour: use12Hour.checked, overlays});
+        plotted = {view, date, start: Math.ceil(night.samples[0].time), end: Math.floor(night.samples.at(-1).time), inputs: inputs.map(input => input.value.trim()), filename: `${overlays.length ? 'targets' : base}_${date}.png`};
         if (name && rememberTarget) targetHistory.remember(name, identified.ra, identified.dec, true);
         saveButton.disabled = false;
         updateDateStatus();
