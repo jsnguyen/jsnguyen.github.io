@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="../styles.css">
     <link rel="stylesheet" href="tools.css">
     <link rel="stylesheet" href="tool-theme.css">
+    <link rel="stylesheet" href="app-grid.css?v=1">
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
     <script type="module" src="../stars.js?v=3"></script>
 </head>
@@ -20,13 +21,33 @@
             <a href="../" class="home-link" aria-label="Back to home"><img src="../icons/arrow_back_30dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg" alt=""></a>
             <h1>Tools</h1>
         </header>
-        <nav aria-label="Tools">
+        <!-- Icons and tints are styled by app-grid.css. Remove that link to restore the plain list. -->
+        <nav aria-label="Tools" class="app-grid">
             <ul>
-                <li><a href="../timezones/">Timezones</a></li>
-                <li><a href="../laser-closure-tracker/">Laser Closure Tracker</a></li>
-                <li><a href="../updated-nirc2-efficiency-calculator/">Updated NIRC2 Efficiency Calculator</a></li>
-                <li><a href="../orkid-filters/">ORKID Filters</a></li>
-                <li><a href="../starchart/">Star Chart</a></li>
+                <li style="--tint: #4f8cf0, #2a4fb8"><a href="../timezones/">
+                    <span class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg></span>
+                    <span class="app-name">Timezones</span>
+                </a></li>
+                <li style="--tint: #f2705a, #b8304a"><a href="../laser-closure-tracker/">
+                    <span class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M4 21 15.5 7.5"/><path d="M17 3v3m0 5v3m-5-5.5h3m5 0h-3m-4.8-3.3 1.6 1.6m4.4 4.4-1.6-1.6m0-2.8 1.6-1.6"/><path d="M2.5 21h7"/></svg></span>
+                    <span class="app-name">Laser Closure Tracker</span>
+                </a></li>
+                <li style="--tint: #3cc7a0, #1a7d72"><a href="../updated-nirc2-efficiency-calculator/">
+                    <span class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7h7M8.5 11.5h1m2.5 0h1m2.5 0h0M8.5 15h1m2.5 0h1m2.5 0v2.5M8.5 17.5h1m2.5 0h1"/></svg></span>
+                    <span class="app-name">Updated NIRC2 Efficiency Calculator</span>
+                </a></li>
+                <li style="--tint: #b07cf2, #6a3fc0"><a href="../orkid-filters/">
+                    <span class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M3 19h3.5c1 0 1.2-1 1.5-3l.8-7c.2-2 .6-3 1.6-3h3.2c1 0 1.4 1 1.6 3l.8 7c.3 2 .5 3 1.5 3H21"/></svg></span>
+                    <span class="app-name">ORKID Filters</span>
+                </a></li>
+                <li style="--tint: #5664d8, #22265e"><a href="../starchart/">
+                    <span class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path d="m5 16 5-3 4 3 5-9"/><circle cx="5" cy="16" r="1.4"/><circle cx="10" cy="13" r="1.4"/><circle cx="14" cy="16" r="1.4"/><circle cx="19" cy="7" r="1.4"/></svg></span>
+                    <span class="app-name">Star Chart</span>
+                </a></li>
+                <li style="--tint: #f0b43c, #c06a1c"><a href="../targetplotter-js/">
+                    <span class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M4 4v16h16"/><path d="M6.5 17c2.5-9 8.5-9 11 0"/><circle cx="12" cy="10.2" r="1.4"/></svg></span>
+                    <span class="app-name">Target Plotter</span>
+                </a></li>
             </ul>
         </nav>
     </main>
