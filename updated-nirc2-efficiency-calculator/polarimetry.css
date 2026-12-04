@@ -1,0 +1,11 @@
+/* Polarimetry mode from polarimetry.js. Remove this file, polarimetry.js and their hooks in app.js and index.html to drop the mode. */
+.nirc2-efficiency [data-part="hwpOverhead"] { --part: #6fcf97; }
+.nirc2-efficiency .time-parts [hidden] { display: none; }
+/* The longer equation scrolls inside its box rather than widening the settings. */
+.nirc2-efficiency #equation { min-width: 0; }
+
+.nirc2-efficiency .polarimetry-fields { display: grid; gap: 12px; }
+.nirc2-efficiency .polarimetry-fields[hidden] { display: none; }
+.nirc2-efficiency .polarimetry-fields label { font-size: 0.85rem; }
+.nirc2-efficiency .field-note { color: var(--muted); font-size: 0.85rem; }
+.nirc2-efficiency .plot-field input[type="number"]:disabled { opacity: 0.4; }

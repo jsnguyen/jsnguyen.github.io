@@ -1,0 +1,19 @@
+/* FITS header import from fits-import.js. Remove this file, fits-import.js and their hooks in app.js and index.html to drop the import. */
+.nirc2-efficiency .fits-import { display: grid; gap: 6px; }
+
+.nirc2-efficiency .fits-import button {
+    height: 38px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--well);
+    color: var(--ink);
+    font: 400 0.9rem var(--headline);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.nirc2-efficiency .fits-import button:hover { border-color: var(--accent); }
+.nirc2-efficiency .fits-import button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.nirc2-efficiency #fits_status { color: var(--muted); font-size: 0.85rem; line-height: 1.45; }
+.nirc2-efficiency #fits_status:empty { display: none; }

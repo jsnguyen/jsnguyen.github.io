@@ -40,11 +40,16 @@ function tex(settings) {
     const time = observingTime(settings);
     const terms = timingTerms(settings);
     const model = definitions[settings.model];
+    const hwp = settings.hwpMoves ? String.raw` + H\,t_\text{HWP}` : '';
+    const hwpTerms = settings.hwpMoves ? String.raw` \\
+            R &= A\,F\,N &&= ${settings.repeats} \\
+            H &= D\,N\,A &&= ${settings.hwpMoves} \\
+            t_\text{HWP} &= \text{per move} &&= ${value(formatSeconds(settings.hwpSeconds))}` : '';
     return [
         String.raw`\[\begin{aligned}
             t_\text{coadd} &= t + P\,(t_\text{read} + t_\text{xfer}) &&= ${value(formatDuration(time.coaddSeconds))} \\
             t_\text{frame} &= C\,t_\text{coadd} + t_\text{dead} &&= ${value(formatDuration(time.frameSeconds))} \\
-            T &= D R\,t_\text{frame} + M\,t_\text{move} &&= ${value(formatDuration(time.elapsed))} \\
+            T &= D R\,t_\text{frame} + M\,t_\text{move}${hwp} &&= ${value(formatDuration(time.elapsed))} \\
             \eta &= D R C\,t\,/\,T &&= ${time.efficiency.toFixed(1)}\%
         \end{aligned}\]`,
         String.raw`\[\begin{aligned}
@@ -53,7 +58,7 @@ function tex(settings) {
             t_\text{xfer} &= ${model.transfer} &&= ${value(formatSeconds(terms.transferSeconds))} \\
             t_\text{dead} &= ${model.dead} &&= ${value(formatSeconds(terms.deadSeconds))} \\
             M &= ${model.moves} &&= ${terms.moves} \\
-            t_\text{move} &= ${model.move} &&= ${value(formatSeconds(terms.moveSeconds))}
+            t_\text{move} &= ${model.move} &&= ${value(formatSeconds(terms.moveSeconds))}${hwpTerms}
         \end{aligned}\]`
     ];
 }

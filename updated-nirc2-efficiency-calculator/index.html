@@ -12,6 +12,8 @@
     <link rel="stylesheet" href="styles.css?v=1">
     <link rel="stylesheet" href="../tools/tool-theme.css?v=1">
     <link rel="stylesheet" href="glass.css?v=1">
+    <link rel="stylesheet" href="polarimetry.css?v=1">
+    <link rel="stylesheet" href="fits-import.css?v=1">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
     <link rel="manifest" href="/site.webmanifest">
@@ -19,10 +21,10 @@
 
     <!-- uPlot is distributed with its MIT license in vendor/. -->
     <script type="importmap">
-        {"imports": {"./efficiency.js": "./efficiency.js?v=1", "./plots.js": "./plots.js?v=2", "./equation.js": "./equation.js?v=1", "./contour.js": "./contour.js?v=1", "./sliders.js": "./sliders.js?v=1"}}
+        {"imports": {"./efficiency.js": "./efficiency.js?v=2", "./plots.js": "./plots.js?v=2", "./equation.js": "./equation.js?v=2", "./contour.js": "./contour.js?v=1", "./sliders.js": "./sliders.js?v=1", "./polarimetry.js": "./polarimetry.js?v=1", "./fits-import.js": "./fits-import.js?v=1"}}
     </script>
     <script defer src="vendor/uPlot.iife.min.js"></script>
-    <script type="module" src="app.js?v=2"></script>
+    <script type="module" src="app.js?v=3"></script>
     <script type="module" src="../stars.js?v=3" fetchpriority="low"></script>
 </head>
 <body class="nirc2-efficiency">
@@ -53,11 +55,13 @@
                         <i data-part="integration"></i>
                         <i data-part="nirc2Overhead"></i>
                         <i data-part="aoOverhead"></i>
+                        <i data-part="hwpOverhead"></i>
                     </div>
                     <dl class="time-parts">
                         <div data-part="integration"><dt>Integration</dt><dd>—</dd></div>
                         <div data-part="nirc2Overhead"><dt>NIRC2 overhead</dt><dd>—</dd></div>
                         <div data-part="aoOverhead"><dt>AO/Tel overhead</dt><dd>—</dd></div>
+                        <div data-part="hwpOverhead" hidden><dt>HWP moves</dt><dd>—</dd></div>
                         <div><dt>Min. tint</dt><dd id="minimum_value">—</dd></div>
                     </dl>
                     <p id="status" role="status"></p>
@@ -70,6 +74,11 @@
             </div>
 
             <aside id="settings" class="input-container" aria-label="Observing sequence">
+                <div class="fits-import">
+                    <button type="button" id="fits_button" title="Set the calculator from the headers of one NIRC2 frame or a whole sequence. You can also drop files on the page.">Import FITS headers</button>
+                    <input type="file" id="fits_input" accept=".fits,.fit,.fts,.gz" multiple hidden>
+                    <p id="fits_status" role="status"></p>
+                </div>
                 <fieldset class="plot-field">
                     <legend>Overhead model</legend>
                     <div class="segments">
@@ -81,6 +90,7 @@
                         <div class="equation-math" data-tex=""></div>
                         <div class="equation-math equation-constants" data-tex=""></div>
                         <p class="equation-key">t tint, C coadds, D dithers, R repeats, X × Y subarray, N MCDS read pairs (2N reads)</p>
+                        <p id="hwp_key" class="equation-key" hidden>A HWP angles, F frames per angle, N HWP cycles per dither, H HWP moves</p>
                     </details>
                 </fieldset>
 
@@ -113,6 +123,36 @@
                         <label title="Fast scripted move, about 9 s"><input type="radio" name="move" value="fast"><span>Fast (9 s)</span></label>
                     </div>
                 </fieldset>
+                <fieldset class="plot-field">
+                    <legend>Mode</legend>
+                    <div class="segments">
+                        <label><input type="radio" name="mode" value="imaging" checked><span>Imaging</span></label>
+                        <label title="NIRC2-Pol half-wave plate cycles at each dither position"><input type="radio" name="mode" value="polarimetry"><span>Polarimetry</span></label>
+                    </div>
+                </fieldset>
+                <div id="polarimetry_fields" class="polarimetry-fields" hidden>
+                    <div class="field-pair">
+                        <div class="plot-field">
+                            <label for="hwp_angles_input" title="HWP angles per cycle. The standard cycle is 0°, 45°, 22.5° and 67.5°.">HWP angles</label>
+                            <input type="number" id="hwp_angles_input" value="4" min="1" step="1" inputmode="numeric">
+                        </div>
+                        <div class="plot-field">
+                            <label for="hwp_frames_input" title="Frames at each HWP angle, NUM_EXPOSURES in HWP_Rotation_Sequence.sh">Frames / angle</label>
+                            <input type="number" id="hwp_frames_input" value="1" min="1" step="1" inputmode="numeric">
+                        </div>
+                    </div>
+                    <div class="field-pair">
+                        <div class="plot-field">
+                            <label for="hwp_cycles_input" title="HWP cycles at each dither position, HWP_CYCLES in HWP_Rotation_Sequence.sh">HWP cycles</label>
+                            <input type="number" id="hwp_cycles_input" value="1" min="1" step="1" inputmode="numeric">
+                        </div>
+                        <div class="plot-field">
+                            <label for="hwp_move_input" title="Extra time per HWP move beyond the usual gap between frames">HWP move (s)</label>
+                            <input type="number" id="hwp_move_input" value="12.8" min="0" step="any" inputmode="decimal">
+                        </div>
+                    </div>
+                    <p id="polarimetry_note" class="field-note"></p>
+                </div>
 
                 <div class="settings-group">
                     <fieldset class="plot-field">
@@ -170,6 +210,7 @@
                             <li>Between frames: 4.0 s plus 0.28 s per megapixel. Some scripts add about 5 s.</li>
                             <li>Dither moves: 25 s typical or 9 s fast, with D + 1 moves and none for a single position, as in section 2.4 of the <a href="https://www2.keck.hawaii.edu/inst/nirc2/ObserversManual.html">observer's manual</a>.</li>
                         </ul>
+                        <p><b>Polarimetry</b> follows <a href="https://github.com/UCSB-Exoplanet-Polarimetry-Lab/NIRC2Pol-Ops">NIRC2Pol-Ops</a>' HWP_Rotation_Sequence.sh: each dither runs its HWP cycles through every angle, taking the set frames at each, so repeats become angles × frames × cycles. Each HWP move adds 12.8 s by default, the median extra gap at an HWP step in 1,828 full frame NIRC2-Pol frames (17.7 s against 4.9 s without a move). It is about 9 s at 512 × 512.</p>
                         <p>Neither model adds the old 15 s per LGS dither, since it no longer applies. Legal subarray sizes follow Keck's <a href="https://www2.keck.hawaii.edu/inst/nirc2/TminSubarrays.html">subarray table</a>.</p>
                     </div>
                 </details>

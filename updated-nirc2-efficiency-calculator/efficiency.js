@@ -57,11 +57,16 @@ export function timingTerms({model, reads, dithers, x, y, moveSpeed}) {
     return terms;
 }
 
+// Extra time for half-wave plate moves in polarimetry mode, set by polarimetry.js.
+function hwpOverhead({hwpMoves = 0, hwpSeconds = 0}) {
+    return hwpMoves * hwpSeconds;
+}
+
 // Efficiency as a fast function of tint and coadds, for drawing maps.
 export function efficiencyMap(settings) {
     const terms = timingTerms(settings);
     const frames = settings.dithers * settings.repeats;
-    const aoOverhead = terms.moves * terms.moveSeconds;
+    const aoOverhead = terms.moves * terms.moveSeconds + hwpOverhead(settings);
     return (tint, coadds) => 100 * frames * coadds * tint / (aoOverhead + frames * (coadds * (tint + terms.coaddOverhead) + terms.deadSeconds));
 }
 
@@ -72,8 +77,9 @@ export function observingTime(settings) {
     const frameSeconds = coadds * coaddSeconds + terms.deadSeconds;
     const aoOverhead = terms.moves * terms.moveSeconds;
     const integration = dithers * repeats * coadds * tint;
-    const elapsed = aoOverhead + dithers * repeats * frameSeconds;
-    return {coaddSeconds, frameSeconds, integration, elapsed, aoOverhead, nirc2Overhead: elapsed - aoOverhead - integration, efficiency: 100 * integration / elapsed};
+    const hwp = hwpOverhead(settings);
+    const elapsed = aoOverhead + hwp + dithers * repeats * frameSeconds;
+    return {coaddSeconds, frameSeconds, integration, elapsed, aoOverhead, hwpOverhead: hwp, nirc2Overhead: elapsed - aoOverhead - hwp - integration, efficiency: 100 * integration / elapsed};
 }
 
 export function formatSeconds(seconds) {

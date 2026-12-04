@@ -3,6 +3,8 @@ import {createPanels, readsColors, subcColors, subcDashes, swatchBackground} fro
 import {renderEquation} from './equation.js';
 import {createContour} from './contour.js';
 import {createSnapSliders} from './sliders.js';
+import {readPolarimetry} from './polarimetry.js';
+import {createFitsImport} from './fits-import.js';
 
 const $ = selector => document.querySelector(selector);
 const inputs = {tint: $('#tint_input'), coadds: $('#coadds_input'), dithers: $('#dithers_input'), repeats: $('#repeats_input')};
@@ -16,7 +18,7 @@ const xInput = $('#subc_x_input');
 const yInput = $('#subc_y_input');
 const compareRows = {reads: $('#compare_reads_row'), subc: $('#compare_subc_row')};
 const compareDefaults = {reads: [2], subc: [1024, 768, 512, 256]};
-const parts = ['integration', 'nirc2Overhead', 'aoOverhead'].map(key => ({
+const parts = ['integration', 'nirc2Overhead', 'aoOverhead', 'hwpOverhead'].map(key => ({
     key, value: $(`[data-part="${key}"] dd`), bar: $(`.time-bar [data-part="${key}"]`)
 }));
 const panels = createPanels($('#plot_panels'));
@@ -73,6 +75,8 @@ function readSettings() {
         error ||= valid ? '' : errors[key];
         settings[key] = value;
     }
+    const polarimetryError = readPolarimetry(settings);
+    error ||= polarimetryError;
     const sizeError = subarrayError(settings.x, settings.y);
     for (const input of [xInput, yInput]) input.setAttribute('aria-invalid', String(Boolean(sizeError)));
     return {settings, error: error || sizeError};
@@ -98,6 +102,7 @@ function update() {
         value.title = time[key].toFixed(1) + ' s';
         bar.style.flexGrow = time[key];
         bar.hidden = time[key] <= 0;
+        if (key === 'hwpOverhead') value.parentElement.hidden = bar.hidden;
     }
     renderEquation($('#equation'), settings);
     panels.update(settings);
@@ -126,6 +131,7 @@ function syncSubarray(target) {
 
 buildCompareRow('reads', reads => `Plot a line for ${reads} reads`, reads => readsColors[reads]);
 buildCompareRow('subc', x => `Plot a line for ${x} × ${subcPresets[x]}`, x => swatchBackground(subcColors[x], subcDashes[x]));
+createFitsImport();
 $('#settings').addEventListener('input', event => {
     syncSubarray(event.target);
     queueUpdate();
