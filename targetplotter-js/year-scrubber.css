@@ -1,0 +1,47 @@
+/* Year date slider from year-scrubber.js. Remove this file, year-scrubber.js and their hooks to drop it. */
+.targetplotter-js .year-scrubber {
+    --thumb: 16px;
+    container-type: inline-size;
+    padding: 10px var(--detail-padding) 4px;
+    border-bottom: 1px solid var(--line);
+}
+
+.targetplotter-js .year-scrubber-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1ch;
+}
+
+.targetplotter-js .year-scrubber-heading label { color: var(--muted); font-size: 0.9rem; }
+.targetplotter-js .year-scrubber-value { font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+
+.targetplotter-js #year_scrubber {
+    display: block;
+    width: 100%;
+    margin: 4px 0 0;
+    color-scheme: dark;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+.targetplotter-js .year-scrubber-months {
+    position: relative;
+    height: 18px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.targetplotter-js .year-scrubber-months span {
+    position: absolute;
+    left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--position));
+    padding-left: 3px;
+    border-left: 1px solid var(--line);
+    line-height: 18px;
+    white-space: nowrap;
+}
+
+/* Every other month where the labels would overlap. */
+@container (width < 440px) {
+    .targetplotter-js .year-scrubber-months span:nth-child(even) { display: none; }
+}

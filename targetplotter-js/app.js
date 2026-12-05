@@ -5,6 +5,7 @@ import {createTargetHistory} from './history.js';
 import {createStarlist} from './starlist.js';
 import {createTargetSearch} from './target-search.js';
 import {createPlotTargets} from './plot-targets.js';
+import {createYearScrubber} from './year-scrubber.js';
 
 const targetName = document.querySelector('#target_name_input');
 const raInput = document.querySelector('#ra_input');
@@ -331,5 +332,9 @@ saveButton.addEventListener('click', () => {
 });
 
 dateInput.value = new Date().toISOString().slice(0, 10);
+createYearScrubber(document.querySelector('.chart-paper'), dateInput, () => {
+    if (targetName.value.trim() && !identified) return;
+    makePlot(false);
+});
 // Seed a new history without moving the default target to the top on every visit.
 makePlot(targetHistory.isNew);
