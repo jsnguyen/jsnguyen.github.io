@@ -1,0 +1,5 @@
+/* Keeps the plot the same height with one target or several: the legend always has room for two rows. Remove this file and its link to size the legend to its keys. */
+.targetplotter-js .plot-keys {
+    min-height: calc(2 * 1.4 * 12px + 2px);
+    align-content: center;
+}

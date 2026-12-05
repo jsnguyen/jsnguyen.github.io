@@ -4,7 +4,8 @@ import {createTimeAxis} from './axis.js';
 import {addFact} from './summary.js';
 import {createIntervalSelection} from './interval.js';
 import {createCurrentTimeMarker} from './current-time.js';
-import {panels, visibilityColors, skyColors, backgroundBands, makePanel} from './plot.js';
+import {panels, backgroundBands, makePanel} from './plot.js';
+import {addStyleKeys} from './multi-plot.js';
 import {createPosition} from './position.js';
 
 const summaryLabels = ['Time visible', 'Min Moon sep.', 'Sunset', 'Sunrise', 'Transit', 'Transit LST', 'Rise', 'Set'];
@@ -27,13 +28,7 @@ export function renderEmptyPlot(container, night, isKeck, settings, nowToggle) {
 
     const figure = add(container.querySelector('#plot-surface'), 'figure', 'plot-figure');
     const keys = add(figure, 'div', 'plot-keys');
-    const labels = [['Not visible', visibilityColors[0]], ['Vignetted', visibilityColors[1]], ['Visible', visibilityColors[2]], ['Twilight', skyColors[0]], ['Night', skyColors[1]]];
-    for (const [label, color] of labels) {
-        if (label === 'Vignetted' && !isKeck) continue;
-        const key = add(keys, 'span', 'plot-key');
-        add(key, 'i', 'plot-swatch').style.backgroundColor = color;
-        add(key, 'span', 'plot-text', label);
-    }
+    addStyleKeys(keys, isKeck);
     const charts = add(figure, 'div', 'plot-panels');
     const plots = panels.map(([field, label]) => makePanel(charts, samples, times, field, label, bands, timeAxis));
     plots.forEach(plot => plot.over.style.pointerEvents = 'none');

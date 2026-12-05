@@ -1,5 +1,5 @@
-// Several targets on one plot: a color per target, a line style per visibility, a legend and a target table.
-// Remove this file, multi-plot.css and their hooks in plot.js and app.js to plot one target at a time.
+// Targets on the plot: a color per target, a line style per visibility, a legend and a target table.
+// Used for one target as well, so the plot looks the same however many targets it shows.
 import {panels, panelValue, skyColors} from './plot.js';
 
 export const targetColors = ['#1f6fb4', '#e07020', '#7b4fc4', '#159a8c', '#c8407f', '#8c6a2f', '#4a5a6a', '#a08a00'];
@@ -36,6 +36,21 @@ function lineSwatch(parent, color, style) {
     ctx.moveTo(1, 4);
     ctx.lineTo(17, 4);
     ctx.stroke();
+}
+
+// Line style and sky keys, also shown on the plot without a target.
+export function addStyleKeys(keys, isKeck) {
+    for (const [label, visibility] of [['Visible', 2], ['Vignetted', 1], ['Not visible', 0]]) {
+        if (visibility === 1 && !isKeck) continue;
+        const key = add(keys, 'span', 'plot-key');
+        lineSwatch(key, '#4a4f57', lineStyles[visibility]);
+        add(key, 'span', 'plot-text', label);
+    }
+    for (const [label, color] of [['Twilight', skyColors[0]], ['Night', skyColors[1]]]) {
+        const key = add(keys, 'span', 'plot-key');
+        add(key, 'i', 'plot-swatch').style.backgroundColor = color;
+        add(key, 'span', 'plot-text', label);
+    }
 }
 
 function drawRuns(plot, samples, field, dim) {
@@ -83,6 +98,14 @@ export function createMultiPlot(targets, isKeck) {
         rows.forEach((row, k) => row.classList.toggle('is-dimmed', index !== null && k !== index));
     }
 
+    function showNights() {
+        targets.forEach((target, k) => {
+            const maxAlt = Math.max(...target.night.samples.map(sample => sample.alt));
+            cells[k].maxAlt.textContent = maxAlt.toFixed(1) + '°';
+            cells[k].visible.textContent = target.night.visibleHours.toFixed(1) + ' h';
+        });
+    }
+
     function hoverable(element, index) {
         element.addEventListener('pointerenter', () => highlight(index));
         element.addEventListener('pointerleave', () => highlight(null));
@@ -115,17 +138,7 @@ export function createMultiPlot(targets, isKeck) {
                 hoverable(key, k);
             });
             add(keys, 'span', 'plot-key-break');
-            for (const [label, visibility] of [['Visible', 2], ['Vignetted', 1], ['Not visible', 0]]) {
-                if (visibility === 1 && !isKeck) continue;
-                const key = add(keys, 'span', 'plot-key');
-                lineSwatch(key, '#4a4f57', lineStyles[visibility]);
-                add(key, 'span', 'plot-text', label);
-            }
-            for (const [label, color] of [['Twilight', skyColors[0]], ['Night', skyColors[1]]]) {
-                const key = add(keys, 'span', 'plot-key');
-                add(key, 'i', 'plot-swatch').style.backgroundColor = color;
-                add(key, 'span', 'plot-text', label);
-            }
+            addStyleKeys(keys, isKeck);
         },
         attach(panelPlots, cursors, readout) {
             plots = panelPlots;
@@ -149,13 +162,15 @@ export function createMultiPlot(targets, isKeck) {
                 const name = add(add(row, 'td', ''), 'div', 'plot-target-name');
                 add(name, 'i', '').style.backgroundColor = targetColors[k];
                 add(name, 'span', '', target.name).title = target.name;
-                const maxAlt = Math.max(...target.night.samples.map(sample => sample.alt));
-                cells.push({alt: add(row, 'td', '', '—'), airmass: add(row, 'td', '', '—')});
-                add(row, 'td', '', maxAlt.toFixed(1) + '°');
-                add(row, 'td', '', target.night.visibleHours.toFixed(1) + ' h');
+                cells.push({alt: add(row, 'td', '', '—'), airmass: add(row, 'td', '', '—'), maxAlt: add(row, 'td', ''), visible: add(row, 'td', '')});
                 rows.push(row);
                 hoverable(row, k);
             });
+            showNights();
+        },
+        setNights(nights) {
+            targets.forEach((target, k) => target.night = nights[k]);
+            showNights();
         },
         show(row) {
             targets.forEach((target, k) => {

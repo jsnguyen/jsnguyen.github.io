@@ -9,7 +9,6 @@ import {createNowReadout} from './now-readout.js';
 import {airmassAxis, airmassAxisSize} from './airmass-axis.js';
 import {createMultiPlot} from './multi-plot.js';
 
-export const visibilityColors = ['#d64242', '#d69f18', '#27a963'];
 export const skyColors = ['#e8f1fa', '#d3d8df'];
 export const panels = [['az', 'Azimuth [°]'], ['alt', 'Altitude [°]'], ['rate', 'Field rotation [°/min]']];
 const rotationFormat = new Intl.NumberFormat('en-US', {minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: 'exceptZero', useGrouping: false});
@@ -55,40 +54,6 @@ export function panelValue(row, field) {
     return field === 'rate' && row.rate != null ? row.rate * 60 : row[field];
 }
 
-function drawTrack(plot, samples, field) {
-    const {ctx, bbox} = plot;
-    const values = plot.data[1];
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(bbox.left, bbox.top, bbox.width, bbox.height);
-    ctx.clip();
-    ctx.lineWidth = 2.5 * ctx.canvas.width / plot.width;
-    ctx.lineJoin = 'round';
-    ctx.lineCap = 'round';
-    let color = null;
-    let connected = false;
-    for (let i = 1; i < samples.length; i++) {
-        const prev = samples[i - 1];
-        const next = samples[i];
-        if (values[i - 1] == null || values[i] == null || (field === 'az' && Math.abs(next.az - prev.az) > 180)) {
-            connected = false;
-            continue;
-        }
-        if (prev.visibility !== color) {
-            if (color !== null) ctx.stroke();
-            ctx.beginPath();
-            color = prev.visibility;
-            ctx.strokeStyle = visibilityColors[color];
-            connected = false;
-        }
-        if (!connected) ctx.moveTo(plot.valToPos(prev.time, 'x', true), plot.valToPos(values[i - 1], 'y', true));
-        ctx.lineTo(plot.valToPos(next.time, 'x', true), plot.valToPos(values[i], 'y', true));
-        connected = true;
-    }
-    if (color !== null) ctx.stroke();
-    ctx.restore();
-}
-
 function ticksBetween(min, max, step) {
     const ticks = [];
     for (let i = Math.ceil(min / step); i <= Math.floor(max / step); i++) ticks.push(i * step);
@@ -96,25 +61,27 @@ function ticksBetween(min, max, step) {
 }
 
 export function makePanel(parent, samples, times, field, label, bands, timeAxis, multi = null) {
-    const values = samples.map(row => panelValue(row, field));
+    // The night shown, replaced in place by setNight.
+    const night = {samples, times, bands, timeAxis};
+    const values = () => night.samples.map(row => panelValue(row, field));
     const isBottom = field === 'rate';
-    let range = field === 'az' ? [0, 360] : [0, 90];
-    if (isBottom) {
-        const all = multi ? multi.values(field) : values;
+    function rateRange() {
+        const all = multi ? multi.values(field) : values();
         const min = all.reduce((a, b) => b === null ? a : Math.min(a, b), 0);
         const max = all.reduce((a, b) => b === null ? a : Math.max(a, b), 0);
-        range = max - min < 0.1 ? [-0.1, 0.1] : uPlot.rangeNum(min, max, 0.05, false);
+        return max - min < 0.1 ? [-0.1, 0.1] : uPlot.rangeNum(min, max, 0.05, false);
     }
+    const range = isBottom ? rateRange : (field === 'az' ? [0, 360] : [0, 90]);
     const grid = {stroke: '#a9b1bb', width: 0.5};
     const rightPadding = 6;
     const axis = {grid, stroke: '#2b3038', font: '11px Arial', labelFont: '12px Arial', ticks: {size: 3, stroke: '#8a929c'}};
-    const xAxis = {...axis, splits: (plot, axis, min, max) => timeAxis.splits(min, max, plot.width), size: isBottom ? 20 : 0};
+    const xAxis = {...axis, splits: (plot, axis, min, max) => night.timeAxis.splits(min, max, plot.width), size: isBottom ? 20 : 0};
     xAxis.values = (plot, ticks) => {
         if (!isBottom) return ticks.map(() => '');
-        const labels = timeAxis.labels(ticks, plot.width);
-        if (labels.length && timeAxis.uses12Hour()) {
+        const labels = night.timeAxis.labels(ticks, plot.width);
+        if (labels.length && night.timeAxis.uses12Hour()) {
             // A centered AM/PM label can extend beyond sunrise at the right edge.
-            const room = rightPadding + airmassAxisSize + plot.valToPos(times.at(-1), 'x') - plot.valToPos(ticks.at(-1), 'x');
+            const room = rightPadding + airmassAxisSize + plot.valToPos(night.times.at(-1), 'x') - plot.valToPos(ticks.at(-1), 'x');
             plot.ctx.save();
             plot.ctx.font = axis.font;
             if (plot.ctx.measureText(labels.at(-1)).width / 2 > room) labels[labels.length - 1] = '';
@@ -130,13 +97,19 @@ export function makePanel(parent, samples, times, field, label, bands, timeAxis,
         yAxis.values = (plot, ticks) => ticks.map(value => value.toFixed(1));
     }
 
-    return new uPlot({
-        width: parent.clientWidth, height: isBottom ? 162 : (multi && field === 'alt' ? 220 : 128), padding: [10, rightPadding, 6, 0],
-        scales: {x: {time: false, range: [times[0], times.at(-1)]}, y: {range}},
+    const plot = new uPlot({
+        width: parent.clientWidth, height: isBottom ? 162 : 128, padding: [10, rightPadding, 6, 0],
+        scales: {x: {time: false, range: () => [night.times[0], night.times.at(-1)]}, y: {range}},
         axes: [xAxis, yAxis, airmassAxis(field, axis)], series: [{}, {paths: () => null, points: {show: false}}],
         cursor: {show: false}, legend: {show: false}, select: {show: false},
-        hooks: {drawClear: [plot => drawSky(plot, bands)], draw: [plot => multi ? multi.draw(plot, field) : drawTrack(plot, samples, field)]}
-    }, [times, values], parent);
+        hooks: {drawClear: [plot => drawSky(plot, night.bands)], draw: [plot => multi?.draw(plot, field)]}
+    }, [times, values()], parent);
+    // Redraws another night on the same canvases, which is much faster than a new plot.
+    plot.setNight = (samples, times, bands, timeAxis) => {
+        Object.assign(night, {samples, times, bands, timeAxis});
+        plot.setData([times, values()]);
+    };
+    return plot;
 }
 
 // The cursor and sample readout are DOM elements outside the chart canvases.
@@ -229,26 +202,22 @@ function saveFigure(figure, filename, summary, measuredFacts) {
 }
 
 export function renderPlot(container, night, title, dateISO, zone, nowToggle, options = {axisMode: 'local', showDates: false, use12Hour: false}) {
-    const samples = night.samples;
-    const times = samples.map(row => row.time);
-    const bands = backgroundBands(samples);
+    let samples = night.samples;
+    let times = samples.map(row => row.time);
+    let bands = backgroundBands(samples);
     const details = container.querySelector('#plot-details');
     const figure = add(container.querySelector('#plot-surface'), 'figure', 'plot-figure');
-    const multi = options.overlays?.length ? createMultiPlot([{name: title, night}, ...options.overlays], night.isKeck) : null;
-    const titleText = (multi ? 'Visibility' : title + ' visibility') + ' on ' + dateISO + ' UTC';
+    const overlays = options.overlays || [];
+    const multi = createMultiPlot([{name: title, night}, ...overlays], night.isKeck);
+    const titleFor = date => (overlays.length ? 'Visibility' : title + ' visibility') + ' on ' + date + ' UTC';
+    let titleText = titleFor(dateISO);
     const caption = add(figure, 'figcaption', 'plot-title plot-text', titleText);
     const keys = add(figure, 'div', 'plot-keys');
-    const labels = [['Not visible', visibilityColors[0]], ['Vignetted', visibilityColors[1]], ['Visible', visibilityColors[2]], ['Twilight', skyColors[0]], ['Night', skyColors[1]]];
-    multi?.addKeys(keys);
-    for (const [label, color] of multi ? [] : labels) {
-        if (label === 'Vignetted' && !night.isKeck) continue;
-        const key = add(keys, 'span', 'plot-key');
-        add(key, 'i', 'plot-swatch').style.backgroundColor = color;
-        add(key, 'span', 'plot-text', label);
-    }
+    multi.addKeys(keys);
 
     const charts = add(figure, 'div', 'plot-panels');
-    const timeAxis = createTimeAxis(samples, () => options.axisMode, () => zone, () => options.showDates, () => options.use12Hour);
+    const axisFor = samples => createTimeAxis(samples, () => options.axisMode, () => zone, () => options.showDates, () => options.use12Hour);
+    let timeAxis = axisFor(samples);
     const plots = panels.map(([field, label]) => makePanel(charts, samples, times, field, label, bands, timeAxis, multi));
     const axisCaption = add(figure, 'div', 'plot-axis-caption plot-text', timeAxis.caption());
 
@@ -282,24 +251,18 @@ export function renderPlot(container, night, title, dateISO, zone, nowToggle, op
     const altValue = addField(coordinateGroup, 'angle', 'Alt');
     const rateValue = addField(coordinateGroup, 'rate', 'Field rotation');
     const moonValue = addField(coordinateGroup, 'moon', 'Moon sep.');
-    const position = createPosition(details, samples);
-    const footer = add(details, 'div', 'plot-summary');
-    add(footer, 'h2', 'details-heading plot-text', multi ? 'Observing summary for ' + title : 'Observing summary');
     const eventTime = time => formatEventTime(time, zone, options.showDates, options.use12Hour);
-    const summary = createObservingSummary(footer, night, eventTime);
-    const remaining = createRemainingTime(summary.visible, night.windows, nowToggle);
-    const interval = createIntervalSelection(plots, samples, details, eventTime);
     moonValue.parentElement.title = 'Target–Moon separation and whether the Moon’s center is above the local horizon.';
     const cursors = plots.map(plot => add(plot.over, 'div', 'plot-cursor'));
     const dots = cursors.map(cursor => add(cursor, 'i', 'plot-dot'));
-    multi?.attach(plots, cursors, readout);
+    multi.attach(plots, cursors, readout);
     let selected = null;
 
     function showRow(row, live = false, marked = true) {
         const clock = row ? formatClock(row.time, zone) : null;
         clockHeading.textContent = (live ? 'Now' : 'Time') + ' (' + (clock?.zone || initialClockZone) + ')';
         position.show(row);
-        multi?.show(row);
+        multi.show(row);
         for (let i = 0; i < plots.length; i++) {
             const cursor = cursors[i];
             cursor.hidden = !row || !marked;
@@ -329,16 +292,35 @@ export function renderPlot(container, night, title, dateISO, zone, nowToggle, op
         else showRow(samples[index]);
     }
 
-    const currentTime = createCurrentTimeMarker(plots, times, nowToggle, time => {
-        selected = null;
-        const row = time == null ? null : night.sampleAt(time);
-        if (row) showRow(row, true);
-        else inspect(null);
-    });
-    const nowReadout = createNowReadout(times, time => {
-        if (selected === null && !currentTime.isPinned()) showRow(time === null ? null : night.sampleAt(time), time !== null, false);
-    });
-    inspect(null);
+    // Everything below the panels that depends on the night, rebuilt by setNight.
+    let position, footer, summary, remaining, interval, currentTime, nowReadout;
+    function buildNight() {
+        position = createPosition(details, samples);
+        footer = add(details, 'div', 'plot-summary');
+        add(footer, 'h2', 'details-heading plot-text', overlays.length ? 'Observing summary for ' + title : 'Observing summary');
+        summary = createObservingSummary(footer, night, eventTime);
+        remaining = createRemainingTime(summary.visible, night.windows, nowToggle);
+        interval = createIntervalSelection(plots, samples, details, eventTime);
+        currentTime = createCurrentTimeMarker(plots, times, nowToggle, time => {
+            selected = null;
+            const row = time == null ? null : night.sampleAt(time);
+            if (row) showRow(row, true);
+            else inspect(null);
+        });
+        nowReadout = createNowReadout(times, time => {
+            if (selected === null && !currentTime.isPinned()) showRow(time === null ? null : night.sampleAt(time), time !== null, false);
+        });
+        inspect(null);
+    }
+    function destroyNight() {
+        remaining.destroy();
+        nowReadout.destroy();
+        currentTime.destroy();
+        interval.destroy();
+        position.destroy();
+        footer.remove();
+    }
+    buildNight();
     for (const plot of plots) {
         function inspectPointer(event) {
             if (event.target.closest('.plot-now-marker') && (event.type === 'pointerdown' || !event.buttons)) return;
@@ -401,22 +383,34 @@ export function renderPlot(container, night, title, dateISO, zone, nowToggle, op
             updateClockZone();
             refreshTimeDisplay();
         },
+        // Shows the same targets on another date without rebuilding the figure.
+        setNight(newNight, overlayNights, newDate) {
+            destroyNight();
+            night = newNight;
+            samples = night.samples;
+            times = samples.map(row => row.time);
+            bands = backgroundBands(samples);
+            timeAxis = axisFor(samples);
+            multi.setNights([night, ...overlayNights]);
+            plots.forEach(plot => plot.setNight(samples, times, bands, timeAxis));
+            titleText = titleFor(newDate);
+            caption.textContent = titleText;
+            axisCaption.textContent = timeAxis.caption();
+            updateClockZone();
+            selected = null;
+            buildNight();
+        },
         setToday(isToday) {
             caption.textContent = titleText + (isToday ? ' (Today)' : '');
             remaining.setToday(isToday);
         },
         destroy() {
             observer.disconnect();
-            remaining.destroy();
-            nowReadout.destroy();
-            currentTime.destroy();
-            interval.destroy();
-            position.destroy();
-            multi?.destroy();
+            destroyNight();
+            multi.destroy();
             plots.forEach(plot => plot.destroy());
             figure.remove();
             readout.remove();
-            footer.remove();
         }
     };
 }

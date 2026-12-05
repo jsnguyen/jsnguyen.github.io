@@ -33,7 +33,7 @@
 }
 
 .targetplotter-js .plot-dial-name { color: var(--muted); }
-.targetplotter-js .plot-dial-visible { fill: #27a963; fill-opacity: 0.25; }
+.targetplotter-js .plot-dial-visible { fill: #1f6fb4; fill-opacity: 0.4; }
 .targetplotter-js .plot-dial-ring { fill: none; stroke: var(--muted); stroke-width: 1; }
 .targetplotter-js .plot-dial-tick { stroke: var(--muted); stroke-width: 1; }
 .targetplotter-js .plot-dial-hub { fill: var(--ink); }

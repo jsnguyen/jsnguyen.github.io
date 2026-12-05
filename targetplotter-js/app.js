@@ -188,7 +188,8 @@ function makePlot(rememberTarget = true) {
         plotTargets.setMain(name);
         const overlays = plotTargets.others().flatMap(target => {
             try {
-                return [{name: target.name, night: computeNight(parseAngle(target.ra, true), parseAngle(target.dec, false), date, lat, lon)}];
+                const coordinates = {ra: parseAngle(target.ra, true), dec: parseAngle(target.dec, false)};
+                return [{name: target.name, ...coordinates, night: computeNight(coordinates.ra, coordinates.dec, date, lat, lon)}];
             } catch {
                 return [];
             }
@@ -196,7 +197,8 @@ function makePlot(rememberTarget = true) {
         status.textContent = '';
         hideEmptyPlot();
         const view = renderPlot(chart, night, title, date, displayTimeZone(), nowToggle, {axisMode: axisMode(), showDates: showDates.checked, use12Hour: use12Hour.checked, overlays});
-        plotted = {view, date, start: Math.ceil(night.samples[0].time), end: Math.floor(night.samples.at(-1).time), inputs: inputs.map(input => input.value.trim()), filename: `${overlays.length ? 'targets' : base}_${date}.png`};
+        plotted = {view, date, start: Math.ceil(night.samples[0].time), end: Math.floor(night.samples.at(-1).time), inputs: inputs.map(input => input.value.trim()), base: overlays.length ? 'targets' : base, targets: [{ra, dec}, ...overlays]};
+        plotted.filename = `${plotted.base}_${date}.png`;
         if (name && rememberTarget) targetHistory.remember(name, identified.ra, identified.dec, true);
         saveButton.disabled = false;
         updateDateStatus();
@@ -207,6 +209,24 @@ function makePlot(rememberTarget = true) {
         plotDetails.replaceChildren();
         showEmptyPlot();
         status.textContent = error.message;
+    }
+}
+
+// Moves the plotted targets to a new date on the same plot, or replots when anything else changed.
+function replotDate() {
+    if (targetName.value.trim() && !identified) return;
+    if (!plotted || inputs.some((input, i) => input !== dateInput && input.value.trim() !== plotted.inputs[i])) {
+        makePlot(false);
+        return;
+    }
+    try {
+        const {date, lat, lon} = observingSite();
+        const [night, ...overlays] = plotted.targets.map(target => computeNight(target.ra, target.dec, date, lat, lon));
+        plotted.view.setNight(night, overlays, date);
+        Object.assign(plotted, {date, start: Math.ceil(night.samples[0].time), end: Math.floor(night.samples.at(-1).time), inputs: inputs.map(input => input.value.trim()), filename: `${plotted.base}_${date}.png`});
+        updateDateStatus();
+    } catch {
+        makePlot(false);
     }
 }
 
@@ -332,9 +352,6 @@ saveButton.addEventListener('click', () => {
 });
 
 dateInput.value = new Date().toISOString().slice(0, 10);
-createYearScrubber(document.querySelector('.chart-paper'), dateInput, () => {
-    if (targetName.value.trim() && !identified) return;
-    makePlot(false);
-});
+createYearScrubber(document.querySelector('.chart-paper'), dateInput, replotDate);
 // Seed a new history without moving the default target to the top on every visit.
 makePlot(targetHistory.isNew);

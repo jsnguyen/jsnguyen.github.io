@@ -1,4 +1,4 @@
-/* Legend and target table for several targets from multi-plot.js. Remove this file, multi-plot.js and their hooks to plot one target at a time. */
+/* Legend and target table for the targets from multi-plot.js. */
 .targetplotter-js .plot-line-swatch { width: 18px; height: 8px; }
 .targetplotter-js .plot-key-break { flex-basis: 100%; height: 0; }
 .targetplotter-js .plot-target-key { font-weight: 600; }
