@@ -16,14 +16,16 @@
     <link rel="stylesheet" href="night-strip.css?v=1">
     <link rel="stylesheet" href="panel-colors.css?v=1">
     <link rel="stylesheet" href="compact.css?v=2">
+    <link rel="stylesheet" href="banner-clocks.css?v=2">
     <link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
     <script type="importmap">
-        {"imports": {"./sun-times.js": "./sun-times.js?v=4", "./handoff.js": "./handoff.js?v=1", "./city-search.js": "./city-search.js?v=1", "./tile-order.js": "./tile-order.js?v=1", "./cities.js": "./cities.js?v=2"}}
+        {"imports": {"./sun-times.js": "./sun-times.js?v=5", "./handoff.js": "./handoff.js?v=1", "./city-search.js": "./city-search.js?v=1", "./tile-order.js": "./tile-order.js?v=1", "./cities.js": "./cities.js?v=2"}}
     </script>
     <script type="module" src="../stars.js?v=3"></script>
     <script defer src="../targetplotter-js/vendor/astronomy.browser.min.js"></script>
-    <script type="module" src="timezones.js?v=3"></script>
+    <script type="module" src="timezones.js?v=6"></script>
     <script type="module" src="night-strip.js?v=3"></script>
+    <script type="module" src="banner-clocks.js?v=1"></script>
 </head>
 <body>
     <canvas id="warp-canvas" aria-hidden="true"></canvas>
@@ -68,6 +70,7 @@
             <label>Lon (°E)<input type="number" name="longitude" min="-180" max="180" step="any" required></label>
             <button type="submit">Apply</button>
             <button type="button" class="use-keck">Use Keck</button>
+            <button type="button" class="reset-defaults">Reset to default</button>
         </form>
         <noscript>Enable JavaScript to display the live clocks.</noscript>
     </main>

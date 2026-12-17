@@ -1,0 +1,19 @@
+/* UTC and LST clocks on the night strip from banner-clocks.js. Remove this file, that script and their references to drop them. */
+night-strip { position: relative; }
+.banner-clocks { display: flex; gap: 8px; justify-content: center; margin-bottom: 10px; }
+night-strip > .banner-clocks { position: absolute; top: 10px; right: 10px; margin: 0; }
+.banner-clocks .clock-tile { container-type: normal; grid-template-rows: auto; row-gap: 0; padding: 6px 14px; border-radius: 16px; text-align: center; }
+.banner-clocks .clock-tile { border-color: rgba(255, 255, 255, 0.22); background: rgba(70, 72, 80, 0.72); }
+.banner-clocks .clock-tile h2 { color: #d4d6dc; }
+.banner-clocks .clock-tile header { justify-content: center; }
+.banner-clocks .clock-tile h2 { font-size: 0.85rem; }
+.banner-clocks .clock-tile .readout { padding: 0; font-size: clamp(1.4rem, 3vw, 2rem); }
+.banner-clocks .clock-detail, .banner-clocks .sun-time { display: none; }
+#clocks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 480px) {
+    #clocks { grid-template-columns: 1fr; }
+    night-strip > .banner-clocks { top: 8px; right: 8px; gap: 6px; }
+    .banner-clocks .clock-tile { padding: 3px 10px; }
+    .banner-clocks .clock-tile h2 { font-size: 0.75rem; }
+    .banner-clocks .clock-tile .readout { font-size: 1.15rem; }
+}

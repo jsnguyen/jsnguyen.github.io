@@ -5,7 +5,7 @@ import {showSunTimes} from './sun-times.js';
 
 const day = 86400;
 const keck = {latitude: 19.8286, longitude: -155.4742};
-const defaultZones = ['Pacific/Honolulu', 'America/Los_Angeles', 'America/New_York', 'Europe/London'];
+const defaultZones = ['Pacific/Honolulu', 'America/Los_Angeles'];
 const grid = document.querySelector('#clocks');
 const template = document.querySelector('#clock-tile');
 const siteForm = document.querySelector('.site-controls');
@@ -13,7 +13,7 @@ const picker = document.querySelector('#zone-picker');
 const hours = document.querySelector('.hour-format');
 const secondsToggle = document.querySelector('.seconds-format input');
 let browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-let cities = defaultZones.filter(zone => zone !== browserZone).slice(0, 3).map(zone => ({name: locationName(zone), zone}));
+let cities = defaultZones.filter(zone => zone !== browserZone).map(zone => ({name: locationName(zone), zone}));
 let tileOrder = [];
 let hour12 = false;
 let showSeconds = true;
@@ -21,8 +21,19 @@ let site = keck;
 let tiles = [];
 let timer;
 
+const cookieName = 'timezones_preferences';
+
+function readCookie() {
+    const entry = document.cookie.split('; ').find(part => part.startsWith(cookieName + '='));
+    return entry ? JSON.parse(decodeURIComponent(entry.slice(cookieName.length + 1))) : null;
+}
+
+function writeCookie(value, maxAge) {
+    document.cookie = cookieName + '=' + encodeURIComponent(value) + '; max-age=' + maxAge + '; path=/; SameSite=Lax';
+}
+
 try {
-    const saved = JSON.parse(localStorage.getItem('timezones.preferences'));
+    const saved = readCookie();
     if (Array.isArray(saved?.zones)) cities = saved.zones.map(restoreCity).filter(Boolean);
     if (Array.isArray(saved?.order)) tileOrder = saved.order.filter(key => typeof key === 'string');
     const savedSite = saved?.site;
@@ -30,12 +41,10 @@ try {
         Number.isFinite(savedSite.longitude) && Math.abs(savedSite.longitude) <= 180) site = savedSite;
     hour12 = saved?.hours === 12;
     showSeconds = saved?.seconds !== false;
-} catch { /* Storage can be unavailable in private browsing. */ }
+} catch { /* A malformed cookie falls back to the defaults. */ }
 
 function savePreferences() {
-    try {
-        localStorage.setItem('timezones.preferences', JSON.stringify({zones: cities, hours: hour12 ? 12 : 24, seconds: showSeconds, site, order: tileOrder}));
-    } catch { /* The clocks also work without storage. */ }
+    writeCookie(JSON.stringify({zones: cities, hours: hour12 ? 12 : 24, seconds: showSeconds, site, order: tileOrder}), 31536000);
 }
 
 function hms(seconds, twelveHour = false) {
@@ -153,7 +162,7 @@ function refresh() {
     for (const tile of tiles) {
         const clock = readClock(tile.zone, now);
         let heading = tile.title;
-        if (tile.zone === 'LST') heading = siteName() + ' / LST';
+        if (tile.zone === 'LST') heading = 'LST @ ' + siteName();
         else if (clock.abbreviation !== tile.title) heading += ' / ' + clock.abbreviation;
         if (tile.heading.textContent !== heading) tile.heading.textContent = heading;
         tile.readout.textContent = hms(clock.seconds, hour12).slice(0, showSeconds ? 8 : 5);
@@ -161,7 +170,7 @@ function refresh() {
         if (clock.date) tile.date.textContent = clock.date;
         if (!tile.offset.hidden) tile.offset.textContent = formatOffset(utcDifference(clock, utcSeconds), tile.zone === 'LST');
     }
-    showSunTimes(tiles, now, site, hour12, (zone, date) => readClock(zone, date).seconds);
+    showSunTimes(tiles, now, {...site, name: siteName()}, hour12, (zone, date) => readClock(zone, date).seconds);
     if (!document.hidden) timer = setTimeout(refresh, 1000 - Date.now() % 1000);
 }
 
@@ -192,6 +201,10 @@ siteForm.addEventListener('submit', event => {
     setSite({latitude: siteForm.elements.latitude.valueAsNumber, longitude: siteForm.elements.longitude.valueAsNumber});
 });
 siteForm.querySelector('.use-keck').addEventListener('click', () => setSite(keck));
+document.querySelector('.reset-defaults').addEventListener('click', () => {
+    writeCookie('', 0);
+    location.reload();
+});
 function syncBrowserZone() {
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     if (zone === browserZone) return refresh();

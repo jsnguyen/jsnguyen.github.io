@@ -42,7 +42,7 @@ export function showSunTimes(tiles, now, site, hour12, clockSeconds) {
     const siteEvent = nextEvent(site, now);
     banner.hidden = !siteEvent;
     const siteHandoff = siteEvent && handoff(site, siteEvent, now);
-    if (siteEvent) banner.textContent = (siteHandoff ? 'Handoff in ' + duration((siteHandoff - now) / 1000) + ' · ' : '') + siteEvent.name + ' in ' + duration((siteEvent.date - now) / 1000);
+    if (siteEvent) banner.textContent = (siteHandoff ? 'Handoff in ' + duration((siteHandoff - now) / 1000) + ' · ' : '') + siteEvent.name + ' in ' + duration((siteEvent.date - now) / 1000) + ' at ' + (site.name ?? 'the site');
     for (const tile of tiles) {
         if (!tile.sun) {
             tile.sun = document.createElement('p');
