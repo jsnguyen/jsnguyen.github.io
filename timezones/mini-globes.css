@@ -1,7 +1,7 @@
 /* Mini globes from mini-globes.js. Remove this file, that script, land.json and their references to drop them. */
 body:not(.globes-ready) main { opacity: 0; }
 main { transition: opacity 0.25s ease; }
-.clock-tile:has(> .mini-globe) { position: relative; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; padding: 10px 34px 10px 10px; border-radius: 999px 22px 999px 999px; }
+.clock-tile:has(> .mini-globe) { position: relative; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; padding: 10px 34px 10px 10px; border-radius: 76px 22px 76px 76px / 50% 22px 50% 50%; }
 .clock-tile:has(> .mini-globe) > :not(.mini-globe) { grid-column: 2; }
 .clock-tile:has(> .mini-globe) header { justify-content: center; }
 .clock-tile:has(> .mini-globe) .readout { font-size: clamp(1.8rem, calc((74cqi - 54px) / 4.6), 3.75rem); }
