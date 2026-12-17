@@ -1,7 +1,7 @@
 /* Plot checkboxes on the History and Starlist rows from plot-targets.js. Remove this file, plot-targets.js and their hooks in app.js to drop them. */
 .input-container #target_history li:has(.plot-target-toggle) { grid-template-columns: 1.75rem minmax(0, 1fr) var(--row-height); }
 .input-container #starlist li:has(.plot-target-toggle) { grid-template-columns: 1.75rem minmax(0, 1fr); }
-.input-container :is(#target_history, #starlist) li:has(.plot-target-toggle) button:first-child { padding-left: 2px; }
+.input-container :is(#target_history, #starlist) li:has(.plot-target-toggle) button:first-child { padding-left: 2px; transition-property: background-color, color; }
 
 .input-container .plot-target-toggle {
     order: -1;
