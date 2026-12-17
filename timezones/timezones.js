@@ -150,6 +150,7 @@ function buildClocks() {
         const key = JSON.stringify([city.name, city.zone, city.region ?? '']);
         tiles.push(makeTile(key, city.name, city.zone, city));
     }
+    tiles.slice(2).forEach((tile, index) => tile.element.dataset.color = index % 7);
     const order = new Map(tileOrder.map((key, index) => [key, index]));
     tiles.sort((a, b) => (order.get(a.key) ?? tileOrder.length) - (order.get(b.key) ?? tileOrder.length));
     grid.replaceChildren(...tiles.map(tile => tile.element));

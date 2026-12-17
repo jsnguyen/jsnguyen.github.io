@@ -1,3 +1,5 @@
+import {glide} from './tile-motion.js';
+
 export function setupTileOrder(grid, onReorder) {
     let drag;
     let frame;
@@ -11,6 +13,10 @@ export function setupTileOrder(grid, onReorder) {
         const forward = tile.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING;
         grid.insertBefore(tile, forward ? target.nextElementSibling : target);
         onReorder();
+    }
+
+    function tiles() {
+        return Array.from(grid.children).filter(tileAt);
     }
 
     function showTarget() {
@@ -37,15 +43,17 @@ export function setupTileOrder(grid, onReorder) {
 
     function finish(commit) {
         if (!drag) return;
-        const {tile, target, id} = drag;
+        const {tile, target, id, started} = drag;
         drag = null;
         cancelAnimationFrame(frame);
         frame = null;
-        target?.classList.remove('tile-drop-target');
-        tile.classList.remove('tile-dragging');
-        tile.style.removeProperty('translate');
         if (grid.hasPointerCapture(id)) grid.releasePointerCapture(id);
-        if (commit && tile.parentElement === grid && target?.parentElement === grid) move(tile, target);
+        glide(tiles(), () => {
+            target?.classList.remove('tile-drop-target');
+            tile.classList.remove('tile-dragging');
+            tile.style.removeProperty('translate');
+            if (commit && tile.parentElement === grid && target?.parentElement === grid && target !== tile) move(tile, target);
+        }, started ? tile : null);
     }
 
     grid.addEventListener('pointerdown', event => {
@@ -93,7 +101,7 @@ export function setupTileOrder(grid, onReorder) {
         event.preventDefault();
         const target = event.key === 'ArrowLeft' ? tile.previousElementSibling : tile.nextElementSibling;
         if (tileAt(target)) {
-            move(tile, target);
+            glide(tiles(), () => move(tile, target));
             tile.focus();
         }
     });
