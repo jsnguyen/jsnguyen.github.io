@@ -5,10 +5,10 @@ const deg = Math.PI / 180;
 // Land is rasterized at 8 pixels per degree so small islands show; lights stay at 2.
 const mask = {width: 2880, height: 1440, data: null, lights: null};
 const lights_size = {width: 720, height: 360};
-// The globe fills this share of the canvas, leaving room for the axis.
-const radius = 0.8;
+// The globe fills this share of the canvas, leaving room for the outline.
+const radius = 0.98;
 const places = new Map();
-let loading;
+let waiting;
 
 async function loadLand() {
     const response = await fetch(new URL('./land.json?v=2', import.meta.url));
@@ -87,7 +87,6 @@ function draw(canvas, place, sun, view = place) {
         }
     }
     context.putImageData(image, 0, 0);
-    drawAxis(context, size, view.latitude, scale);
     context.strokeStyle = 'rgba(255, 255, 255, 0.25)';
     context.lineWidth = size / 120;
     context.beginPath();
@@ -106,23 +105,6 @@ function draw(canvas, place, sun, view = place) {
     context.stroke();
 }
 
-// The pole sits straight above the center at height cos(latitude), on the near side when its hemisphere faces the viewer.
-function drawAxis(context, size, latitude, scale) {
-    const half = size / 2, globe = scale * half;
-    if (globe > half) return;
-    const pole = Math.cos(latitude * deg) * globe;
-    context.strokeStyle = 'rgba(230, 235, 245, 0.85)';
-    context.lineWidth = size / 80;
-    context.lineCap = 'round';
-    for (const side of [1, -1]) {
-        const start = side * latitude >= 0 ? pole : globe;
-        context.beginPath();
-        context.moveTo(half, half - side * start);
-        context.lineTo(half, half - side * (half - size / 40));
-        context.stroke();
-    }
-}
-
 function smoothstep(low, high, value) {
     const t = Math.min(1, Math.max(0, (value - low) / (high - low)));
     return t * t * (3 - 2 * t);
@@ -130,15 +112,19 @@ function smoothstep(low, high, value) {
 
 export function showGlobes(tiles, now) {
     if (!mask.data) {
-        loading ??= loadLand().then(() => loadLights()).then(() => tiles.forEach(tile => tile.element.querySelector('.mini-globe canvas')?.removeAttribute('data-minute')), () => {});
+        waiting ??= loading.then(() => showGlobes(tiles, new Date()));
         return;
     }
     const minute = Math.floor(now / 60000);
     const sun = subsolar(now);
+    let ready = true;
     for (const tile of tiles) {
         if (tile.zone === 'UTC' || tile.zone === 'LST') continue;
         const place = placeOf(tile);
-        if (!place) continue;
+        if (!place) {
+            ready = false;
+            continue;
+        }
         let canvas = tile.element.querySelector('.mini-globe canvas');
         if (!canvas) {
             const button = document.createElement('button');
@@ -149,13 +135,21 @@ export function showGlobes(tiles, now) {
             canvas.width = canvas.height = 240;
             button.append(canvas);
             button.addEventListener('click', () => openGlobe(button, tile.title, placeOf(tile)));
-            tile.element.querySelector('header').prepend(button);
+            tile.element.prepend(button);
         }
         if (canvas.dataset.minute === String(minute)) continue;
         canvas.dataset.minute = minute;
         draw(canvas, place, sun);
     }
+    if (ready) reveal();
 }
+
+// The page stays hidden until the globes are drawn, so everything appears together.
+function reveal() {
+    document.body.classList.add('globes-ready');
+}
+const loading = loadLand().then(loadLights).catch(reveal);
+setTimeout(reveal, 4000);
 
 function coordinate(value, positive, negative) {
     return Math.abs(value).toFixed(2) + '° ' + (value < 0 ? negative : positive);

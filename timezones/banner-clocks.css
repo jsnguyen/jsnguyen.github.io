@@ -2,7 +2,7 @@
 night-strip { position: relative; }
 .banner-clocks { display: flex; gap: 8px; justify-content: center; margin-bottom: 10px; }
 night-strip > .banner-clocks { position: absolute; top: 10px; right: 10px; margin: 0; }
-.banner-clocks .clock-tile { container-type: normal; grid-template-rows: auto; row-gap: 0; padding: 6px 14px; border-radius: 16px; text-align: center; }
+.banner-clocks .clock-tile { container-type: normal; grid-template-rows: auto; row-gap: 0; padding: 6px 18px; border-radius: 999px; text-align: center; }
 .banner-clocks .clock-tile { border-color: rgba(255, 255, 255, 0.22); background: rgba(70, 72, 80, 0.72); }
 .banner-clocks .clock-tile h2 { color: #d4d6dc; }
 .banner-clocks .clock-tile header { justify-content: center; }
