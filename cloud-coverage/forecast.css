@@ -1,0 +1,16 @@
+/* Forecast chart. Cloud cover is one hue, from transparent to --cloud. */
+#forecast { --cloud: #e4dcff; }
+.chart-scroll { overflow-x: auto; }
+.chart { display: block; width: 100%; min-width: 620px; height: auto; }
+.chart text { font: 10px "Stack Sans Text", system-ui, sans-serif; fill: var(--glass-muted); dominant-baseline: central; }
+.chart .day { fill: var(--glass-ink); font-size: 11px; }
+.chart .well { fill: var(--glass-field); }
+.chart .cloud { fill: var(--cloud); shape-rendering: crispEdges; }
+.chart .night { fill: var(--glass-accent); opacity: 0.45; }
+.chart .midnight { stroke: var(--glass-line); }
+.chart .site-line { stroke: #ffcf8a; stroke-width: 1.2; stroke-dasharray: 4 3; }
+.chart .site-label { fill: #ffcf8a; }
+.chart .cursor { fill: none; stroke: var(--glass-ink); pointer-events: none; }
+#forecast .readout { min-height: 1.5em; font-size: 0.85rem; }
+.legend { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--glass-muted); }
+.legend i { width: 110px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, transparent, var(--cloud)), var(--glass-field); }

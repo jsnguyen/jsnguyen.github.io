@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Cloud Coverage</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Stack+Sans+Headline:wght@200..700&family=Stack+Sans+Text:wght@200..700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="../tools/tool-theme.css">
+    <link rel="stylesheet" href="cloud-coverage.css?v=1">
+    <link rel="stylesheet" href="satellite.css?v=1">
+    <link rel="stylesheet" href="forecast.css?v=1">
+    <link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
+    <script type="importmap">
+        {"imports": {"./sites.js": "./sites.js?v=1", "./satellite.js": "./satellite.js?v=1", "./forecast.js": "./forecast.js?v=1", "./forecast-chart.js": "./forecast-chart.js?v=1"}}
+    </script>
+    <script type="module" src="../stars.js?v=3"></script>
+    <script type="module" src="app.js?v=1"></script>
+</head>
+<body>
+    <canvas id="warp-canvas" aria-hidden="true"></canvas>
+    <main class="clouds-page">
+        <header class="page-header">
+            <a href="../tools/" class="home-link" aria-label="Back to tools"><img src="../icons/arrow_back_30dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg" alt=""></a>
+            <h1>Cloud Coverage</h1>
+        </header>
+
+        <section class="panel" aria-label="Location">
+            <div class="site-row">
+                <label>Observatory<select id="site-preset"></select></label>
+                <form class="city-form" role="search" aria-label="Find a city">
+                    <label for="city-picker">City</label>
+                    <div class="city-search">
+                        <input type="search" id="city-picker" placeholder="Search for a city" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="city-matches" autocomplete="off" spellcheck="false">
+                        <ul id="city-matches" role="listbox" aria-label="Matching cities" hidden></ul>
+                    </div>
+                    <span class="search-status" role="status"></span>
+                </form>
+            </div>
+            <form class="site-row coordinates" aria-label="Site coordinates">
+                <label>Lat (°N)<input type="number" name="latitude" min="-80" max="80" step="any" required></label>
+                <label>Lon (°E)<input type="number" name="longitude" min="-180" max="180" step="any" required></label>
+                <label>Elevation (m)<input type="number" name="elevation" min="0" max="8900" step="any" placeholder="terrain"></label>
+                <button type="submit">Apply</button>
+            </form>
+        </section>
+
+        <section class="panel" id="summary">
+            <h2 id="site-name"></h2>
+            <p class="verdict" aria-live="polite">Loading the forecast.</p>
+            <div class="stats"></div>
+        </section>
+
+        <section class="panel" id="satellite">
+            <header class="panel-header">
+                <h2>Satellite</h2>
+                <fieldset class="segments" aria-label="Satellite image">
+                    <label><input type="radio" name="image" value="infrared" checked><span>Infrared</span></label>
+                    <label><input type="radio" name="image" value="color"><span>GeoColor</span></label>
+                </fieldset>
+                <fieldset class="segments" aria-label="Map width">
+                    <label><input type="radio" name="width" value="600"><span>600 km</span></label>
+                    <label><input type="radio" name="width" value="1500" checked><span>1500 km</span></label>
+                    <label><input type="radio" name="width" value="4000"><span>4000 km</span></label>
+                </fieldset>
+            </header>
+            <div class="sky-map">
+                <div class="frames"></div>
+                <img class="coastlines" alt="">
+                <span class="site-marker" aria-hidden="true"></span>
+            </div>
+            <div class="playback">
+                <button type="button" class="play">Play</button>
+                <input type="range" min="0" value="0" aria-label="Image time">
+                <output></output>
+            </div>
+            <p class="note map-note" role="status"></p>
+            <p class="note">Click the map to move the site. In infrared, colder and higher cloud is brighter, and any color marks the coldest tops. Thin cirrus can be too faint to show in either image.</p>
+        </section>
+
+        <section class="panel" id="forecast">
+            <header class="panel-header">
+                <h2>Next 72 hours</h2>
+                <fieldset class="segments" aria-label="Forecast model">
+                    <label><input type="radio" name="model" value="ecmwf_ifs025" checked><span>ECMWF</span></label>
+                    <label><input type="radio" name="model" value="gfs_global"><span>GFS</span></label>
+                </fieldset>
+            </header>
+            <div class="chart-scroll"><svg class="chart" viewBox="0 0 760 372" tabindex="0" role="img" aria-label="Forecast cloud cover by hour and altitude. Use the left and right arrow keys to read each hour."></svg></div>
+            <p class="readout" aria-live="polite"></p>
+            <div class="legend"><span>0%</span><i></i><span>100% cloud</span></div>
+            <p class="note">Cirrus is cloud above about 8 km. Blocking is cloud from 3 to 8 km, plus anything lower unless the site is above 3 km. The lower plot shows cloud at each altitude, with the site as a dashed line. Models average over tens of km, so they can miss fog or cloud on the summit itself.</p>
+        </section>
+
+        <p class="note credits">Forecasts from <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Imagery from <a href="https://earthdata.nasa.gov/gibs">NASA GIBS</a> and <a href="https://view.eumetsat.int/">EUMETSAT</a>. Cities from <a href="https://www.geonames.org/">GeoNames</a>.</p>
+        <noscript>Enable JavaScript to load the cloud data.</noscript>
+    </main>
+</body>
+</html>

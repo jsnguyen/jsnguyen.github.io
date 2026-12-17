@@ -1,0 +1,12 @@
+/* Satellite map and playback. */
+.sky-map { position: relative; aspect-ratio: 5 / 3; overflow: hidden; border-radius: 12px; background: #0a0818; cursor: crosshair; }
+.sky-map img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.frames img { visibility: hidden; }
+.frames img.shown { visibility: visible; }
+.frames .stretch { filter: brightness(1.12) contrast(2.3); }
+.coastlines { filter: invert(1) drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #000); pointer-events: none; }
+.site-marker { position: absolute; width: 18px; height: 18px; border: 2px solid #ffcf8a; border-radius: 50%; translate: -50% -50%; box-shadow: 0 0 0 1px #0a0818, inset 0 0 0 1px #0a0818; pointer-events: none; }
+.playback { display: flex; align-items: center; gap: 12px; font-size: 0.85rem; }
+.playback input { flex: 1; min-width: 0; accent-color: var(--glass-accent); }
+.playback button { min-width: 4.5rem; }
+.playback output { min-width: 8.5rem; text-align: right; }
