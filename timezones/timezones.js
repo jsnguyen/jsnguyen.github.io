@@ -2,6 +2,7 @@ import {formatClock} from '../targetplotter-js/time.js';
 import {setupCitySearch} from './city-search.js';
 import {setupTileOrder} from './tile-order.js';
 import {showSunTimes} from './sun-times.js';
+import {showGlobes} from './mini-globes.js';
 
 const day = 86400;
 const keck = {latitude: 19.8286, longitude: -155.4742};
@@ -170,6 +171,7 @@ function refresh() {
         if (clock.date) tile.date.textContent = clock.date;
         if (!tile.offset.hidden) tile.offset.textContent = formatOffset(utcDifference(clock, utcSeconds), tile.zone === 'LST');
     }
+    showGlobes(tiles, now);
     showSunTimes(tiles, now, {...site, name: siteName()}, hour12, (zone, date) => readClock(zone, date).seconds);
     if (!document.hidden) timer = setTimeout(refresh, 1000 - Date.now() % 1000);
 }

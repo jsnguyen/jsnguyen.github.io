@@ -1,4 +1,5 @@
 import * as THREE from '../laser-closure-tracker/vendor/three.module.js';
+import {makeScenery, makeSkyDetail} from './night-strip-detail.js';
 
 const deg = Math.PI / 180;
 const keck = {latitude: 19.8286, longitude: -155.4742};
@@ -86,6 +87,9 @@ class NightStrip extends HTMLElement {
         this.moon = makeMoon();
         this.sun = makeSun();
         this.scene.add(this.sky, this.stars, this.moon, this.sun, makeClouds(), this.site);
+        this.site.add(makeScenery(toon, ground, dome, this.scopes));
+        this.detail = makeSkyDetail(this.stars, distances.moon * 0.95, {horizon, direction, squeeze});
+        this.scene.add(this.detail.group);
     }
 
     fit() {
@@ -140,7 +144,8 @@ class NightStrip extends HTMLElement {
         this.key.intensity = 1.3 + 1.4 * day;
 
         this.open = sun.alt < -1;
-        this.face = moon.alt > 0 ? moon.az : sun.alt > 0 ? sun.az : 180;
+        this.face = sunsetAzimuth(now, observer);
+        this.detail.update(now, observer, this.face, sun.alt);
         if (!this.ready || !this.motion) this.settle();
         this.ready = true;
         this.render();
@@ -201,6 +206,12 @@ class NightStrip extends HTMLElement {
         this.stars.material.uniforms.uTime.value = this.elapsed;
         this.renderer.render(this.scene, this.camera);
     }
+}
+
+// Sunset swings north and south of west through the year, so the view follows it.
+function sunsetAzimuth(date, observer) {
+    const sunset = Astronomy.SearchRiseSet('Sun', observer, -1, date, 2);
+    return sunset ? horizon('Sun', sunset.date, observer).az : 270;
 }
 
 function horizon(body, date, observer) {
@@ -348,6 +359,9 @@ function makeSky() {
                 vec3 color = mix(horizon, zenith, pow(h, 0.5));
                 float toward = max(0.0, dot(normalize(d.xz + 1e-5), normalize(uSun.xz + 1e-5)));
                 color = mix(color, vec3(1.0, 0.56, 0.36), dusk * exp(-h * 6.0) * (0.3 + 0.7 * toward));
+                color = mix(color, vec3(1.0, 0.82, 0.5), dusk * exp(-h * 14.0) * pow(toward, 6.0) * 0.6);
+                float away = max(0.0, -dot(normalize(d.xz + 1e-5), normalize(uSun.xz + 1e-5)));
+                color = mix(color, vec3(0.86, 0.6, 0.72), dusk * exp(-pow((h - 0.12) / 0.07, 2.0)) * away * 0.45);
                 gl_FragColor = vec4(color, 1.0);
             }`
     });
