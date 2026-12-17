@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>S/N Simulator</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Stack+Sans+Headline:wght@200..700&family=Stack+Sans+Text:wght@200..700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="../tools/tool-theme.css">
+    <link rel="stylesheet" href="styles.css?v=5">
+    <link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
+    <script type="module" src="../stars.js?v=3"></script>
+    <script type="module" src="app.js?v=9"></script>
+</head>
+<body>
+    <canvas id="warp-canvas" aria-hidden="true"></canvas>
+    <main class="simulator">
+        <header class="page-header">
+            <a href="../tools/" class="home-link" aria-label="Back to tools"><img src="../icons/arrow_back_30dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg" alt=""></a>
+            <h1>S/N Simulator</h1>
+        </header>
+
+        <nav class="tabs" aria-label="Data source">
+            <button id="simulation" aria-pressed="true">Simulation</button>
+            <button id="real" aria-pressed="false">Real data</button>
+        </nav>
+        <section class="panel">
+            <div class="viewer">
+                <div class="row"><h2 id="product">ADI · Total intensity</h2><output id="elapsed"></output></div>
+                <div class="frame">
+                    <canvas id="image" width="192" height="192" aria-label="Simulated accumulated image"></canvas>
+                    <canvas id="observed" width="401" height="401" aria-label="Cumulative observation" hidden></canvas>
+                    <span class="scale" id="scale">0.2″</span>
+                    <span id="status" role="status"></span>
+                </div>
+                <div class="row playback">
+                    <button id="play">Play</button>
+                    <input id="time" type="range" min="1" max="60" value="1" aria-label="Integration time in minutes">
+                    <select id="speed" aria-label="Playback speed">
+                        <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
+                    </select>
+                </div>
+                <p id="hint"></p>
+                <div class="plot">
+                    <div class="row"><h2 id="graphTitle">Planet S/N</h2><span id="limit"></span></div>
+                    <svg viewBox="0 0 420 88" role="img" aria-labelledby="graphTitle">
+                        <path d="M4 4V84H416" stroke="var(--glass-line)" fill="none"/>
+                        <path id="baseline" stroke="var(--glass-line)"/>
+                        <g id="curves"></g>
+                    </svg>
+                    <div class="row"><span id="first">1 min</span><span id="last">60 min</span></div>
+                    <div id="legend"></div>
+                </div>
+            </div>
+            <div class="settings" id="controls">
+                <div>
+                    <h2>Keck II / NIRC2</h2>
+                    <p>Narrow camera · 9.94 mas/pixel</p>
+                </div>
+                <label>Target
+                    <select id="target">
+                        <option value="planet">Multi-planet system</option>
+                        <option value="proto">Protoplanetary disk</option>
+                        <option value="debris">Debris disk</option>
+                    </select>
+                </label>
+                <label>Reduction
+                    <select id="mode">
+                        <option value="adi">Angular differential imaging</option>
+                        <option value="pdi">Polarimetric differential imaging</option>
+                    </select>
+                </label>
+                <div class="row detectors">
+                    <label>Band
+                        <select id="band">
+                            <option>J</option><option selected>H</option><option>K</option><option>Ks</option><option>Kp</option>
+                            <option value="Lp">L′</option><option value="Ms">Ms</option>
+                        </select>
+                    </label>
+                    <label>Readout
+                        <select id="reads">
+                            <option value="2">CDS · 2 reads</option>
+                            <option value="4">MCDS · 4 reads</option>
+                            <option value="8">MCDS · 8 reads</option>
+                            <option value="16" selected>MCDS · 16 reads</option>
+                            <option value="32">MCDS · 32 reads</option>
+                            <option value="64">MCDS · 64 reads</option>
+                        </select>
+                    </label>
+                </div>
+                <p id="specs"></p>
+                <label id="geometry">Field rotation track
+                    <select id="star">
+                        <option value="21.134">HR 8799 · +21.13°</option>
+                        <option value="30.55">AB Aur · +30.55°</option>
+                        <option value="-31.34">AU Mic · −31.34°</option>
+                    </select>
+                </label>
+                <label><span class="row">Source brightness <output id="fluxValue"></output></span>
+                    <input aria-label="Source brightness" id="flux" type="range" min="-1" max="1" step="0.025" value="0">
+                </label>
+                <label><span class="row"><span id="parameter"></span><output id="value"></output></span>
+                    <input aria-labelledby="parameter" id="setting" type="range">
+                </label>
+                <label><span class="row">Halo and AO residuals <output id="aoValue"></output></span>
+                    <input aria-label="Halo and AO residuals" id="ao" type="range" min="0" max="2" step="0.1" value="1">
+                </label>
+
+                <label class="row" id="markerControl"><input id="markers" type="checkbox"> Mark planet positions</label>
+                <label class="row"><input id="clean" type="checkbox"> Hide noise</label>
+            </div>
+            <div class="settings" id="observations" hidden>
+                <div>
+                    <h2 id="instrument">Keck II / NIRC2</h2>
+                    <label>Observation
+                        <select id="dataset">
+                            <option value="lp">HR 8799 · L′ · Planets</option>
+                            <option value="ms">HR 8799 · Ms · Planets</option>
+                            <option value="hd191089">HD 191089 · Faint debris disk</option>
+                            <option value="v1094sco">V1094 Sco · Faint protoplanetary disk</option>
+                            <option value="hd169142">HD 169142 · Protoplanetary disk</option>
+                            <option value="hr4796">HR 4796 A · Debris disk</option>
+                        </select>
+                    </label>
+                </div>
+                <p id="progress"></p>
+                <label id="pdiView" hidden>Polarization
+                    <select id="stokes">
+                        <option value="Qφ">Qφ · Tangential</option>
+                        <option value="Uφ">Uφ · Cross component</option>
+                    </select>
+                </label>
+                <p data-series="hd191089" hidden>Watch for a broad arc above the star that curves down toward the right. The graph samples 0.47″ to 0.98″.</p>
+                <p data-series="v1094sco" hidden>Look for faint light extending from lower left to upper right around the central mask. The graph samples 0.22″ to 0.51″.</p>
+                <p data-series="hd169142" hidden>Look for the bright inner ring and a fainter outer ring around the gap. The graph samples the outer ring from 0.42″ to 0.56″.</p>
+                <p data-series="hr4796" hidden>Follow the bright arc from upper left to lower right, then look for the faint return arc on the other side. The graph samples the ends of the inclined ring in a 0.91″ to 1.11″ annulus.</p>
+                <p data-pdi hidden>North is up and east is left. Compare Qφ and Uφ at the same time and stretch. The graph divides mean Qφ by the standard deviation of Uφ in the same annulus. Uφ can contain disk light and instrumental residuals, so this ratio is a visual guide to contrast.</p>
+                <p data-series="hd191089" hidden>21 July 2021 UT · H<br>ESO program 105.20GP.001<br><a href="pdi/hd191089/frames.csv">Frame list and angles</a> · <a href="https://archive.eso.org/">ESO Science Archive</a></p>
+                <p data-series="v1094sco" hidden>6 September 2021 UT · Ks<br>ESO program 0103.C-0470(A)<br><a href="pdi/v1094sco/frames.csv">Frame list and angles</a> · <a href="https://archive.eso.org/">ESO Science Archive</a></p>
+                <p data-series="hd169142" hidden>6 September 2021 UT · Ks · PI Benisty<br>ESO program 105.209E.001<br><a href="pdi/hd169142/frames.csv">Frame list and angles</a> · <a href="https://archive.eso.org/">ESO Science Archive</a></p>
+                <p data-series="hr4796" hidden>8 April 2021 UT · J · PI Milli<br>ESO program 0104.C-0436(B)<br><a href="pdi/hr4796/frames.csv">Frame list and angles</a> · <a href="https://archive.eso.org/">ESO Science Archive</a></p>
+                <label class="row" data-adi><input id="predicted" type="checkbox" checked> Predicted positions of b, c, d and e</label>
+                <p data-series="lp">Watch b appear at upper left and c at upper right. Below the star, d is farther out and e is closest to the mask. Turn off the circles to see all four in the final stack.</p>
+                <p data-series="ms" hidden>Look for d southeast of the star, below and to the right.</p>
+                <p data-adi>North is up and east is left. Circles mark predicted positions.</p>
+                <p data-adi>The graph samples the filtered image at each predicted position relative to the scatter at the same separation. A value of zero is the local median. Negative values can occur after subtraction.</p>
+                <p data-adi>These are correlated residuals. The curves do not establish detection significance.</p>
+                <p data-series="lp">21 July 2010 UT · L′ · 3.776 µm · Program KIF<br><a href="hr8799/lp/frames.csv">Frame list and angles</a> · <a href="https://koa.ipac.caltech.edu/">Keck Observatory Archive</a> · <a href="https://doi.org/10.1088/0004-637X/795/2/133">Currie et al. (2014)</a></p>
+                <p data-series="ms" hidden>1 August 2023 UT · Ms · Program U132 · PI Konopacky<br><a href="hr8799/frames.csv">Frame list and angles</a> · <a href="https://koa.ipac.caltech.edu/">Keck Observatory Archive</a></p>
+            </div>
+        </section>
+        <details id="realNotes" hidden>
+            <summary>About the observations</summary>
+            <p data-series="hd191089" hidden>HD 191089 has 24 complete cycles with 32 s per wave plate setting. Total integration is 51 min 12 s. The central 0.17″ radius is hidden.</p>
+            <p data-series="v1094sco" hidden>V1094 Sco uses all 28 cycles with 16 s per wave plate setting after the observing gap at 00:57 UT. The earlier block used longer exposures and a different beam position. Total integration is 29 min 52 s. The central 0.17″ radius is hidden.</p>
+            <p data-series="hd169142" hidden>HD 169142 has 32 complete cycles. The first four use two 16 s integrations per wave plate setting and the remaining 28 use one. Total integration is 38 min 24 s. The central 0.12″ radius is hidden.</p>
+            <p data-series="hr4796" hidden>HR 4796 A has eight complete cycles with four 32 s integrations at each wave plate setting. Total integration is 68 min 16 s. The central 0.17″ radius is hidden.</p>
+            <div data-pdi hidden>
+                <p>These VLT/SPHERE IRDIS observations use dual-beam polarimetry in pupil tracking. Each step adds four wave plate settings. Integration excludes readout and gaps. Field rotation uses the midpoints of the header parallactic angles. The rate averages the last two intervals.</p>
+                <p>The reduction subtracts a scaled sky, replaces outliers, registers the beams using satellite spots and dither offsets, and corrects vertical anamorphism. Opposite beam differences give Stokes Q and U. We subtract intensity leakage estimated from 12–55 pixels, derotate each pair at its mean angle, and project onto Qφ and Uφ. The stack uses exposure weights, 1.25 pixel Gaussian smoothing and a fixed stretch. The assumed scale is 12.25 mas/pixel.</p>
+                <p>These illustrative reductions omit flat-fielding and a full instrumental polarization model. No synthetic signal or noise is added. Based on observations collected at the European Southern Observatory, Paranal, Chile. <a href="pdi/build.py">Reduction code</a> · <a href="https://doi.org/10.1051/0004-6361/201834989">IRDIS polarimetry</a></p>
+            </div>
+            <div data-series="lp">
+                <p>64 Keck/NIRC2 L′ exposures from 13:10:54 to 14:01:53 UT span 156.2° of rotation. The movie starts with five frames and adds one at a time. Each contributes 25 seconds (50 × 0.5 s). The timeline excludes overhead and the interruption near transit.</p>
+                <p>Frames 1–32 and 38–69 show the star under the corona400 mask. Frames 33–37 lack a usable stellar core. The reduction subtracts a scaled median sky from frames 70–72, removes row and column offsets, rejects outliers and registers the attenuated core. Approximate mid-exposure angles use PARANTEL, a 17 s timing correction and a −0.252° north offset. The rate averages the two most recent intervals.</p>
+                <p>Each step uses only accumulated science frames for PCA. After filtering with a difference of Gaussians (σ = 2 and 9 pixels), we remove about one component per 11 frames, derotate and average with inverse variance weights. A fixed stretch, a 0.23″ central exclusion and a common outer footprint apply throughout.</p>
+                <p>At each <a href="https://whereistheplanet.com/">whereistheplanet</a> prediction for 13:35 UT (9.952 mas/pixel), the graph subtracts the median in a 10 pixel wide annulus from the predicted pixel and divides by the annular standard deviation. It excludes a 14 pixel radius around that prediction. No artificial sources were added. <a href="hr8799/lp/build.py">Reduction code</a></p>
+            </div>
+            <div data-series="ms" hidden>
+                <p>237 NIRC2 frames span 11:11:48 to 15:01:47 UT. The timeline counts nominal exposure time (ITIME × COADDS), excluding gaps. Each step adds six frames. The final step adds three. Rotation uses the registered frame angles estimated at mid-exposure from PARANTEL, rotator geometry and a north correction. The rate averages the two most recent intervals.</p>
+                <p>AIR registered the stellar cores after LOCI background subtraction using opposite nods from the night. The background library can include later frames. Each movie step refits PCA using only the science frames accumulated so far, after a difference of Gaussian filters (σ = 2.8 and 10 pixels). We remove roughly one component per 12 frames, derotate and average with inverse variance weights. The central 0.25″ radius and unsupported edges are hidden. All frames share a fixed stretch.</p>
+                <p>The graph uses the central pixel at each <a href="https://whereistheplanet.com/">whereistheplanet</a> prediction for 12:45 UT, subtracts the median in a 10 pixel wide annulus and divides by its standard deviation, excluding a 14 pixel radius around that prediction. No synthetic planets or simulated noise are added. <a href="hr8799/build.py">Reduction code</a></p>
+            </div>
+        </details>
+        <details id="simNotes">
+            <summary>About the simulation</summary>
+            <p>The 1.91″ field uses a 10 m aperture and 0.30″ diameter mask. The Gaussian core width is 1.03 λ/D. Planet flux is spread over a larger area at longer wavelengths. The H-band planets have relative peak intensities of 1, 0.66 and 0.44 from inside out.</p>
+            <p>For equal Vega magnitudes, the count rate relative to H comes from the open-pupil zeropoints in <a href="https://www2.keck.hawaii.edu/inst/nirc2/ObserversManual.html">Keck’s NIRC2 manual, Table 2.1</a>. It includes the filter and detector response. The sky estimate includes thermal emission. CDS is 38 e⁻ RMS and MCDS scales as 38 √(2/N) for N total reads. Background and read variances add, using the displayed coadd time. The brightness slider is logarithmic and extends to 10,000× in L′ and Ms to illustrate brighter sources against the thermal background. Source shot noise and saturation are omitted. Short thermal exposures limit the available reads for a 512 × 512 subarray.</p>
+            <p>ADI uses the chosen star’s declination and the starting hour angle at Keck. Negative hours precede transit. Each minute represents one sky orientation, ignoring overhead, zenith tracking limits and exposure smear. The mean reference uses sampled pairs of parallactic angles. The first minute has no ADI diversity.</p>
+            <p>PDI models tangential Qφ after a four-angle half-wave plate cycle. The disk polarization peaks at 90° scattering and falls toward the near and far sides. The planets share a nominal 1% tangentially polarized fraction.</p>
+            <p>The residual stellar halo includes a broad shoulder near 0.68″. Speckles have a diffraction-sized core, radial smearing across each filter, and fixed, drifting (12 min) and independent components. ADI rotates these residuals into sky coordinates. Field-tracking PDI includes weak Q and U leakage. Background noise and halo photon noise average down with time.</p>
+            <p>The asinh stretch is fixed during playback and adjusted for the background in each band. S/N divides the reduced source at each planet center by the standard deviation of a separate noise-only stack in a five-pixel-wide annulus at that radius. For disks the graph shows the largest pixel S/N. Hiding noise changes only the image.</p>
+            <p>Source strengths and residual noise are illustrative. This simulation does not predict exposure times or detection significance. <a href="https://www2.keck.hawaii.edu/inst/nirc2/genspecs.html">NIRC2 specifications</a> · <a href="https://github.com/UCSB-Exoplanet-Polarimetry-Lab/NIRC2Pol-Ops">NIRC2-Pol</a></p>
+        </details>
+    </main>
+</body>
+</html>

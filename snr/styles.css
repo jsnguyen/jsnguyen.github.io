@@ -1,0 +1,39 @@
+.simulator { margin: clamp(16px, 3vw, 36px) auto; font-size: 0.9rem; accent-color: var(--glass-accent); }
+.page-header, .row { display: flex; align-items: center; gap: 12px; }
+.row { justify-content: space-between; }
+.panel { margin: 16px 0; padding: 20px; display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 24px; background: var(--glass); border: 1px solid var(--glass-edge); border-radius: 22px; box-shadow: var(--glass-shadow); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+.viewer, .settings, .settings label:not(.row) { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 10px; }
+.viewer { align-content: start; }
+.settings { align-content: start; gap: 14px; }
+.settings label:not(.row) { gap: 4px; }
+.settings label.row { justify-content: start; gap: 8px; }
+.simulator h2 { font-size: 1.1rem; }
+.simulator p, .plot { color: var(--glass-muted); font-size: 0.82rem; }
+.simulator output, .plot h2 { color: var(--glass-ink); font-weight: 400; }
+.frame { position: relative; }
+#image, .plot svg { display: block; width: 100%; border-radius: 10px; }
+.scale { position: absolute; left: 5%; bottom: 5%; width: 10.48%; border-bottom: 2px solid white; text-align: center; text-shadow: 0 1px 3px black; }
+.simulator :is(button, select) { margin: 0; width: auto; min-width: 0; padding: 7px 10px; font: inherit; color: inherit; background: var(--glass-field); border: 1px solid var(--glass-line); border-radius: 8px; cursor: pointer; }
+.simulator button { width: 76px; background: var(--glass-pill); }
+.simulator button:hover { background: var(--glass-pill); transform: none; border-color: var(--glass-accent); box-shadow: none; }
+.simulator input { min-width: 0; cursor: pointer; }
+.playback input { flex: 1; }
+.plot { background: var(--glass-field); border-radius: 12px; padding: 10px 14px; }
+#legend { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-weight: 400; }
+#legend span { white-space: nowrap; }
+.plot svg { margin-top: 6px; overflow: visible; }
+.simulator summary { cursor: pointer; }
+.simulator details p { margin-top: 10px; }
+@media (max-width: 700px) {
+    .panel { grid-template-columns: minmax(0, 1fr); padding: 14px; gap: 16px; }
+}
+.simulator [hidden], .simulator #image[hidden], .settings label[hidden]:not(.row), .settings label.row[hidden] { display: none; }
+.tabs { display: flex; margin-top: 14px; gap: 6px; }
+.tabs button { width: auto; min-width: 108px; }
+.tabs button[aria-pressed="false"] { background: var(--glass-field); color: var(--glass-muted); }
+#observed { display: block; width: 100%; border-radius: 10px; }
+#observed[hidden] { display: none; }
+#status:not(:empty) { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(11, 9, 25, 0.64); border-radius: 10px; }
+.detectors { display: grid; grid-template-columns: 1fr 2fr; }
+#specs, #progress { white-space: pre-line; }
+#observations p { font-size: 0.91rem; }

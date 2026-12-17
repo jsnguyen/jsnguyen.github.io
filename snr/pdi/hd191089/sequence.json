@@ -1,0 +1,223 @@
+{
+  "side": 191,
+  "steps": [
+    {
+      "count": 1,
+      "seconds": 128,
+      "rotation": 0.14,
+      "rate": 0.07,
+      "values": [
+        0.42
+      ]
+    },
+    {
+      "count": 2,
+      "seconds": 256,
+      "rotation": 0.34,
+      "rate": 0.07,
+      "values": [
+        0.52
+      ]
+    },
+    {
+      "count": 3,
+      "seconds": 384,
+      "rotation": 0.53,
+      "rate": 0.07,
+      "values": [
+        0.66
+      ]
+    },
+    {
+      "count": 4,
+      "seconds": 512,
+      "rotation": 0.73,
+      "rate": 0.07,
+      "values": [
+        0.81
+      ]
+    },
+    {
+      "count": 5,
+      "seconds": 640,
+      "rotation": 0.92,
+      "rate": 0.07,
+      "values": [
+        0.87
+      ]
+    },
+    {
+      "count": 6,
+      "seconds": 768,
+      "rotation": 1.11,
+      "rate": 0.07,
+      "values": [
+        0.91
+      ]
+    },
+    {
+      "count": 7,
+      "seconds": 896,
+      "rotation": 1.3,
+      "rate": 0.07,
+      "values": [
+        0.95
+      ]
+    },
+    {
+      "count": 8,
+      "seconds": 1024,
+      "rotation": 1.49,
+      "rate": 0.07,
+      "values": [
+        1.0
+      ]
+    },
+    {
+      "count": 9,
+      "seconds": 1152,
+      "rotation": 1.68,
+      "rate": 0.07,
+      "values": [
+        0.97
+      ]
+    },
+    {
+      "count": 10,
+      "seconds": 1280,
+      "rotation": 1.87,
+      "rate": 0.07,
+      "values": [
+        1.01
+      ]
+    },
+    {
+      "count": 11,
+      "seconds": 1408,
+      "rotation": 2.06,
+      "rate": 0.07,
+      "values": [
+        1.07
+      ]
+    },
+    {
+      "count": 12,
+      "seconds": 1536,
+      "rotation": 2.25,
+      "rate": 0.07,
+      "values": [
+        1.13
+      ]
+    },
+    {
+      "count": 13,
+      "seconds": 1664,
+      "rotation": 2.45,
+      "rate": 0.07,
+      "values": [
+        1.21
+      ]
+    },
+    {
+      "count": 14,
+      "seconds": 1792,
+      "rotation": 2.64,
+      "rate": 0.07,
+      "values": [
+        1.26
+      ]
+    },
+    {
+      "count": 15,
+      "seconds": 1920,
+      "rotation": 2.83,
+      "rate": 0.07,
+      "values": [
+        1.27
+      ]
+    },
+    {
+      "count": 16,
+      "seconds": 2048,
+      "rotation": 3.02,
+      "rate": 0.07,
+      "values": [
+        1.31
+      ]
+    },
+    {
+      "count": 17,
+      "seconds": 2176,
+      "rotation": 3.21,
+      "rate": 0.07,
+      "values": [
+        1.35
+      ]
+    },
+    {
+      "count": 18,
+      "seconds": 2304,
+      "rotation": 3.4,
+      "rate": 0.07,
+      "values": [
+        1.37
+      ]
+    },
+    {
+      "count": 19,
+      "seconds": 2432,
+      "rotation": 3.6,
+      "rate": 0.07,
+      "values": [
+        1.36
+      ]
+    },
+    {
+      "count": 20,
+      "seconds": 2560,
+      "rotation": 3.79,
+      "rate": 0.07,
+      "values": [
+        1.36
+      ]
+    },
+    {
+      "count": 21,
+      "seconds": 2688,
+      "rotation": 3.98,
+      "rate": 0.07,
+      "values": [
+        1.38
+      ]
+    },
+    {
+      "count": 22,
+      "seconds": 2816,
+      "rotation": 4.17,
+      "rate": 0.07,
+      "values": [
+        1.37
+      ]
+    },
+    {
+      "count": 23,
+      "seconds": 2944,
+      "rotation": 4.36,
+      "rate": 0.08,
+      "values": [
+        1.39
+      ]
+    },
+    {
+      "count": 24,
+      "seconds": 3072,
+      "rotation": 4.56,
+      "rate": 0.07,
+      "values": [
+        1.4
+      ]
+    }
+  ],
+  "center": "SPHER.2021-07-21T07:46:08.323",
+  "sky": "SPHER.2021-07-21T08:54:10.599.fits"
+}
