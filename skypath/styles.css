@@ -1,0 +1,86 @@
+.slewpath { margin: clamp(16px, 3vw, 36px) auto; font-size: 0.9rem; accent-color: var(--glass-accent); }
+.page-header, .row { display: flex; align-items: center; gap: 12px; }
+.row { justify-content: space-between; }
+.panel { margin: 16px 0; padding: 20px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; background: var(--glass); border: 1px solid var(--glass-edge); border-radius: 22px; box-shadow: var(--glass-shadow); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+.viewer, .settings, .settings label:not(.row) { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 10px; }
+.viewer, .settings { align-content: start; }
+.settings { gap: 14px; }
+.settings label:not(.row) { gap: 4px; }
+.settings label.row { justify-content: start; gap: 8px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; align-items: end; }
+.slewpath h2 { font-size: 1.1rem; }
+.slewpath p { color: var(--glass-muted); font-size: 0.82rem; }
+.slewpath output { color: var(--glass-ink); font-weight: 400; }
+#sky { display: block; width: 100%; aspect-ratio: 2.3; }
+.sky-map { max-width: 1400px; margin: 16px auto; }
+#sky { filter: drop-shadow(0 14px 32px rgba(0, 0, 0, 0.55)); cursor: grab; touch-action: none; }
+#sky.dragging { cursor: grabbing; }
+.timeline { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.playback input { flex: 1; }
+#dropzone.dragging textarea { border-color: var(--glass-accent); background: rgba(209, 197, 255, 0.12); }
+#dropzone textarea { min-height: 260px; }
+.slewpath :is(button, select, input[type="date"], input[type="number"], textarea) { margin: 0; width: auto; min-width: 0; padding: 7px 10px; font: inherit; color: inherit; background: var(--glass-field); border: 1px solid var(--glass-line); border-radius: 8px; }
+.slewpath textarea { font-family: ui-monospace, Menlo, monospace; font-size: 0.78rem; resize: vertical; white-space: pre; }
+.slewpath input { min-width: 0; cursor: pointer; }
+.slewpath button { cursor: pointer; background: var(--glass-pill); }
+.slewpath button:hover { transform: none; border-color: var(--glass-accent); box-shadow: none; }
+.slewpath button.link { padding: 0; background: none; border: none; color: var(--glass-accent); }
+.schedule { display: block; }
+.tabs { display: flex; gap: 6px; }
+.tabs button { min-width: 108px; }
+.tabs button[aria-pressed="false"] { background: var(--glass-field); color: var(--glass-muted); }
+.table { overflow-x: auto; }
+.slewpath table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.slewpath th { color: var(--glass-muted); font-weight: 400; text-align: left; }
+.slewpath :is(th, td) { padding: 6px 10px 6px 0; white-space: nowrap; border-bottom: 1px solid var(--glass-line); }
+.slewpath tbody tr { cursor: pointer; }
+.slewpath tbody tr:hover { background: var(--glass-field); }
+.slewpath summary { cursor: pointer; }
+.slewpath details p { margin-top: 10px; }
+@media (max-width: 760px) {
+    .panel { grid-template-columns: minmax(0, 1fr); padding: 14px; gap: 16px; }
+}
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--glass-muted); font-size: 0.82rem; }
+.legend span { display: flex; align-items: center; gap: 6px; }
+.swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--glass-line); background-color: #000; }
+.swatch.vignetted { background-image: linear-gradient(rgba(96, 38, 60, 0.78), rgba(96, 38, 60, 0.78)); }
+.swatch.blocked { background-image: linear-gradient(rgba(58, 66, 110, 0.8), rgba(58, 66, 110, 0.8)); }
+.swatch.below { background-image: linear-gradient(rgba(46, 44, 52, 0.96), rgba(46, 44, 52, 0.96)); }
+/* The map spans the window and the rest of the page keeps the site width. */
+body:has(.slewpath) { max-width: none; }
+.slewpath > :not(.sky-map) { max-width: 900px; margin-left: auto; margin-right: auto; }
+.layers { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.82rem; }
+.layers label { display: flex; align-items: center; gap: 6px; }
+#live[aria-pressed="true"] { border-color: var(--glass-accent); background: rgba(209, 197, 255, 0.28); }
+.readout { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 18px; color: var(--glass-muted); font-size: 0.82rem; min-height: 1.4em; }
+.sky-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 24px; margin: 6px 8px 0 34px; font-size: 0.95rem; color: var(--glass-ink); }
+.times { display: flex; align-items: center; gap: 14px; }
+.slewpath #zone { padding: 0 2px; background: transparent; border-color: transparent; border-bottom: 1px dotted var(--glass-muted); border-radius: 0; color: var(--glass-ink); cursor: pointer; appearance: none; -webkit-appearance: none; }
+.slewpath #zone:hover, .slewpath #zone:focus { border-bottom-color: var(--glass-ink); }
+#zone option { background: #19172e; }
+/* Times and the pointer readout share one fixed width font. */
+.slewpath :is(#clock, #zone, #cursor) { font-family: ui-monospace, Menlo, monospace; font-size: 0.85rem; white-space: pre; }
+.times label { display: flex; align-items: center; gap: 6px; color: var(--glass-muted); font-size: 0.82rem; }
+.sky-map .legend { margin: 6px 8px 0 34px; }
+.playback button { width: auto; min-width: 64px; }
+.schedule h2 { margin: 0; }
+.plan { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin: 14px 0; }
+.stats { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; align-content: start; margin: 0; padding: 12px 14px; background: var(--glass-field); border: 1px solid var(--glass-line); border-radius: 12px; font-size: 0.85rem; }
+.stats dt { color: var(--glass-muted); }
+.stats dd { margin: 0; text-align: right; }
+.optimizer { display: grid; align-content: start; gap: 10px; font-size: 0.85rem; }
+.optimizer h3 { margin: 0; font-size: 0.95rem; font-weight: 400; }
+.optimizer label { justify-content: start; gap: 8px; }
+.optimizer input[type="number"] { width: 64px; margin-left: auto; }
+#cursor { display: flex; gap: 16px; }
+#cursor .field { display: inline-flex; gap: 6px; }
+#cursor .label { color: var(--glass-muted); }
+#cursor .value { display: inline-block; text-align: right; }
+@media (max-width: 760px) {
+    .plan { grid-template-columns: minmax(0, 1fr); }
+}
+.optimizer[hidden] { display: none; }
+#settings[aria-expanded="true"] { border-color: var(--glass-accent); }
+/* Room for the longest AM/PM times, so toggling it or changing zone never moves the controls beside them. */
+#clock { display: inline-block; width: 23ch; }
+.slewpath #zone { width: calc(15ch + 6px); }
