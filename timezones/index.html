@@ -16,10 +16,11 @@
     <link rel="stylesheet" href="night-strip.css?v=1">
     <link rel="stylesheet" href="panel-colors.css?v=2">
     <link rel="stylesheet" href="compact.css?v=3">
-    <link rel="stylesheet" href="banner-clocks.css?v=8">
+    <link rel="stylesheet" href="banner-clocks.css?v=9">
     <link rel="stylesheet" href="sun-panel.css?v=3">
     <link rel="stylesheet" href="ticker.css?v=2">
     <link rel="stylesheet" href="mini-globes.css?v=13">
+    <link rel="stylesheet" href="clock-faces.css?v=1">
     <link rel="preload" href="land.json?v=2" as="fetch" crossorigin>
     <link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
     <script type="importmap">
@@ -31,6 +32,7 @@
     <script type="module" src="night-strip.js?v=5"></script>
     <script type="module" src="banner-clocks.js?v=4"></script>
     <script type="module" src="ticker.js?v=1"></script>
+    <script type="module" src="clock-faces.js?v=1"></script>
 </head>
 <body>
     <canvas id="warp-canvas" aria-hidden="true"></canvas>
@@ -45,6 +47,11 @@
                 </fieldset>
                 <fieldset class="hour-format seconds-format" aria-label="Clock seconds">
                     <label><input type="checkbox" name="seconds" checked><span>Seconds</span></label>
+                </fieldset>
+                <fieldset class="hour-format face-format" aria-label="Clock style">
+                    <label><input type="radio" name="face" value="normal" checked><span>Normal</span></label>
+                    <label><input type="radio" name="face" value="segment"><span>7 segment</span></label>
+                    <label><input type="radio" name="face" value="nixie"><span>Nixie</span></label>
                 </fieldset>
             </div>
         </header>

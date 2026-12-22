@@ -1,0 +1,21 @@
+/* Seven segment and nixie tube digits from clock-faces.js. Remove this file, that script and their references to drop them. */
+.clock-options { flex-wrap: wrap; justify-content: flex-end; }
+.clock-options .hour-format { margin-left: 0; }
+[data-clock-face] .clock-time { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.clock-face { display: inline-flex; align-items: center; vertical-align: middle; }
+.clock-face svg { display: block; height: 100%; overflow: visible; }
+
+/* Red LED segments behind dark glass. */
+[data-clock-face="segment"] .clock-face { gap: 0.1em; padding: 0.14em 0.2em; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 0.12em; background: #120506; }
+.segment-digit, .segment-colon { height: 0.86em; transform: skewX(-5deg); }
+.clock-face polygon { fill: rgba(255, 60, 48, 0.09); }
+.clock-face polygon.lit, .segment-colon circle { fill: #ff4235; filter: drop-shadow(0 0 4px rgba(255, 50, 40, 0.7)); }
+
+/* Glowing wire numerals in glass tubes. */
+[data-clock-face="nixie"] .clock-face { gap: 0.05em; }
+.nixie-tube { position: relative; display: grid; place-items: center; width: 0.6em; height: 1.18em; overflow: hidden; border: 1px solid rgba(255, 225, 195, 0.32); border-bottom: 0.1em solid #2a2320; border-radius: 0.28em 0.28em 0.08em 0.08em; background: linear-gradient(90deg, rgba(255, 255, 255, 0.2), transparent 22% 80%, rgba(255, 255, 255, 0.1)), repeating-linear-gradient(60deg, rgba(255, 190, 130, 0.06) 0 1px, transparent 1px 4px), repeating-linear-gradient(-60deg, rgba(255, 190, 130, 0.06) 0 1px, transparent 1px 4px), radial-gradient(ellipse at 50% 55%, rgba(255, 110, 30, 0.34), rgba(24, 12, 8, 0.92) 75%); }
+.nixie-tube::before { content: '8'; position: absolute; color: rgba(255, 200, 160, 0.07); }
+.nixie-tube::before, .nixie-tube b { font: 200 0.84em/1 "Stack Sans Headline", system-ui, sans-serif; }
+.nixie-tube b { position: relative; color: #ffc48a; text-shadow: 0 0 0.05em #ff9a4a, 0 0 0.16em #ff6a1a, 0 0 0.4em rgba(255, 90, 10, 0.8); }
+.nixie-colon { display: grid; align-content: center; justify-items: center; gap: 0.24em; width: 0.16em; height: 1.18em; }
+.nixie-colon::before, .nixie-colon::after { content: ''; width: 0.08em; height: 0.08em; border-radius: 50%; background: #ffb067; box-shadow: 0 0 0.12em #ff7a24, 0 0 0.26em rgba(255, 90, 10, 0.8); }

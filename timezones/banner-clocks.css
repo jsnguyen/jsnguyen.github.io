@@ -8,8 +8,31 @@
 #clocks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 480px) {
     #clocks { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
     .banner-clocks { flex-direction: column; padding: 6px 14px 6px 0; }
     .banner-clocks .clock-tile h2 { font-size: 0.75rem; }
     .banner-clocks .clock-tile .readout { font-size: 1.25rem; }
 }
 .banner-clocks .clock-tile, .banner-clocks .clock-tile header { cursor: default; touch-action: auto; }
+@media (min-width: 641px) {
+    /* The same two columns as the city tiles, with an empty space where the globe sits. */
+    section.sun-panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 10px; }
+    .banner-clocks { display: contents; }
+    .sun-panel .sun-banner { grid-area: 1 / 1; justify-self: start; }
+    .banner-clocks .clock-tile:has(.sun-time) { container-type: inline-size; grid-row: 1; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-content: center; padding: 10px 14px; }
+    .banner-clocks .clock-tile[data-clock-key="utc"] { grid-column: 1; }
+    .banner-clocks .clock-tile[data-clock-key="lst"] { grid-column: 2; }
+    .banner-clocks .clock-tile::before { content: ''; grid-row: 1 / span 2; width: clamp(72px, 26cqi, 112px); margin: 0 10px; }
+    .banner-clocks .clock-tile > * { grid-column: 2; }
+    .banner-clocks .clock-tile .readout { font-size: clamp(1.8rem, calc((74cqi - 54px) / 4.6), 3.1rem); }
+}
+@media (min-width: 641px) and (max-width: 1080px) {
+    /* No room beside UTC, so the sun times run across the top. */
+    .sun-panel .sun-banner:not([hidden]) { grid-area: 1 / 1 / 2 / 3; justify-self: stretch; justify-content: space-between; gap: 0 12px; padding-bottom: 0; }
+    .sun-banner span:first-child { grid-area: 1 / 1; }
+    .sun-banner span:nth-child(even) { grid-row: 2; }
+    .sun-banner span:nth-child(odd):not(:first-child) { grid-row: 3; text-align: left; }
+    .sun-panel .sun-banner { grid-auto-flow: column; grid-template-columns: none; }
+    .banner-clocks .clock-tile:has(.sun-time) { grid-row: 2; }
+}
