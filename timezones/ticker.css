@@ -1,0 +1,3 @@
+/* Dot matrix board from ticker.js. Remove this file, that script and their references to drop it. */
+.ticker { flex: 1 0 100%; height: 55px; overflow: hidden; border-top: 1px solid rgba(255, 255, 255, 0.14); background: #0a0806; }
+.ticker canvas { display: block; width: 100%; height: 100%; }

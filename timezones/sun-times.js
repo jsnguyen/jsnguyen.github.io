@@ -39,10 +39,10 @@ function placeOf(tile, site) {
     return places.get(id);
 }
 
-// One row per event, soonest first.
+// A title, then one row per event, soonest first.
 function showCountdowns(events, now) {
     events.sort((a, b) => a.date - b.date);
-    banner.replaceChildren(...events.flatMap(event => [event.name, duration((event.date - now) / 1000)]).map(text => {
+    banner.replaceChildren(...['Time Until', ...events.flatMap(event => [event.name, duration((event.date - now) / 1000)])].map(text => {
         const cell = document.createElement('span');
         cell.textContent = text;
         return cell;

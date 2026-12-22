@@ -12,25 +12,25 @@
     <link rel="stylesheet" href="tile-order.css?v=2">
     <link rel="stylesheet" href="../tools/tool-theme.css">
     <link rel="stylesheet" href="glass.css?v=1">
-    <link rel="stylesheet" href="sun-times.css?v=4">
+    <link rel="stylesheet" href="sun-times.css?v=5">
     <link rel="stylesheet" href="night-strip.css?v=1">
     <link rel="stylesheet" href="panel-colors.css?v=2">
     <link rel="stylesheet" href="compact.css?v=3">
-    <link rel="stylesheet" href="banner-clocks.css?v=7">
-    <link rel="stylesheet" href="sun-panel.css?v=1">
-    <link rel="stylesheet" href="flyby.css?v=2">
+    <link rel="stylesheet" href="banner-clocks.css?v=8">
+    <link rel="stylesheet" href="sun-panel.css?v=2">
+    <link rel="stylesheet" href="ticker.css?v=1">
     <link rel="stylesheet" href="mini-globes.css?v=13">
     <link rel="preload" href="land.json?v=2" as="fetch" crossorigin>
     <link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
     <script type="importmap">
-        {"imports": {"./sun-times.js": "./sun-times.js?v=7", "./twilight.js": "./twilight.js?v=2", "./handoff.js": "./handoff.js?v=1", "./city-search.js": "./city-search.js?v=1", "./tile-order.js": "./tile-order.js?v=2", "./tile-motion.js": "./tile-motion.js?v=1", "./cities.js": "./cities.js?v=2", "./mini-globes.js": "./mini-globes.js?v=8", "./night-strip-detail.js": "./night-strip-detail.js?v=4"}}
+        {"imports": {"./sun-times.js": "./sun-times.js?v=8", "./ticker-messages.js": "./ticker-messages.js?v=1", "./twilight.js": "./twilight.js?v=2", "./handoff.js": "./handoff.js?v=1", "./city-search.js": "./city-search.js?v=1", "./tile-order.js": "./tile-order.js?v=2", "./tile-motion.js": "./tile-motion.js?v=1", "./cities.js": "./cities.js?v=2", "./mini-globes.js": "./mini-globes.js?v=8", "./night-strip-detail.js": "./night-strip-detail.js?v=4"}}
     </script>
     <script type="module" src="../stars.js?v=3"></script>
     <script defer src="../targetplotter-js/vendor/astronomy.browser.min.js"></script>
     <script type="module" src="timezones.js?v=8"></script>
     <script type="module" src="night-strip.js?v=5"></script>
-    <script type="module" src="banner-clocks.js?v=3"></script>
-    <script type="module" src="flyby.js?v=2"></script>
+    <script type="module" src="banner-clocks.js?v=4"></script>
+    <script type="module" src="ticker.js?v=1"></script>
 </head>
 <body>
     <canvas id="warp-canvas" aria-hidden="true"></canvas>
@@ -50,9 +50,9 @@
         </header>
 
         <night-strip role="img" aria-label="Cartoon of the Keck domes under the current sky"></night-strip>
-        <section class="sun-panel" aria-label="Sun times">
+        <section class="sun-panel" aria-label="Sun times, UTC and LST">
             <p class="sun-banner" hidden></p>
-            <div class="flyby" aria-hidden="true"></div>
+            <div class="ticker" aria-hidden="true"></div>
         </section>
         <section id="clocks" aria-label="Live clocks"></section>
         <template id="clock-tile">
