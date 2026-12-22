@@ -12,8 +12,8 @@ const definitions = {
     },
     updated: {
         readsPerCoadd: String.raw`1 \text{ CDS},\ N \text{ MCDS}`,
-        transfer: String.raw`52\,\text{ns}\,XY`,
-        dead: String.raw`4.0\,\text{s} + 0.28\,\mu\text{s}\,XY`,
+        transfer: String.raw`56\,\text{ns}\,XY`,
+        dead: String.raw`4.1\,\text{s} + 0.28\,\mu\text{s}\,XY`,
         moves: String.raw`D + 1 \text{ (0 if } D{=}1\text{)}`,
         move: String.raw`25\,\text{s typical},\ 9\,\text{s fast}`
     }
@@ -42,9 +42,9 @@ function tex(settings) {
     const model = definitions[settings.model];
     const hwp = settings.hwpMoves ? String.raw` + H\,t_\text{HWP}` : '';
     const hwpTerms = settings.hwpMoves ? String.raw` \\
-            R &= A\,F\,N &&= ${settings.repeats} \\
-            H &= D\,N\,A &&= ${settings.hwpMoves} \\
-            t_\text{HWP} &= \text{per move} &&= ${value(formatSeconds(settings.hwpSeconds))}` : '';
+            R &= A\,F\,K &&= ${settings.repeats} \\
+            H &= D\,K\,A &&= ${settings.hwpMoves} \\
+            t_\text{HWP} &= \text{per step} &&= ${value(formatSeconds(settings.hwpSeconds))}` : '';
     return [
         String.raw`\[\begin{aligned}
             t_\text{coadd} &= t + P\,(t_\text{read} + t_\text{xfer}) &&= ${value(formatDuration(time.coaddSeconds))} \\

@@ -17,7 +17,7 @@ const errors = {
 const xInput = $('#subc_x_input');
 const yInput = $('#subc_y_input');
 const compareRows = {reads: $('#compare_reads_row'), subc: $('#compare_subc_row')};
-const compareDefaults = {reads: [2], subc: [1024, 768, 512, 256]};
+const compareDefaults = {reads: [1], subc: [1024, 768, 512, 256]};
 const parts = ['integration', 'nirc2Overhead', 'aoOverhead', 'hwpOverhead'].map(key => ({
     key, value: $(`[data-part="${key}"] dd`), bar: $(`.time-bar [data-part="${key}"]`)
 }));
@@ -60,17 +60,18 @@ function subarrayError(x, y) {
 
 function readSettings() {
     const settings = {
-        model: checked('model'), reads: Number(checked('reads')), x: Number(xInput.value), y: Number(yInput.value),
+        model: checked('model'), pairs: Number(checked('reads')), x: Number(xInput.value), y: Number(yInput.value),
         compareMode: checked('compare'), moveSpeed: checked('move')
     };
     $('#move_field').disabled = settings.model === 'original';
-    settings.compareReads = compareValues('reads', settings.reads);
+    settings.compareReads = compareValues('reads', settings.pairs);
     settings.compareSubcs = compareValues('subc', subcPresets[settings.x] === settings.y ? settings.x : null);
     for (const [mode, row] of Object.entries(compareRows)) row.hidden = mode !== settings.compareMode;
     let error = '';
     for (const [key, input] of Object.entries(inputs)) {
         const value = Number(input.value);
-        const valid = value > 0 && (key === 'tint' ? Number.isFinite(value) : Number.isInteger(value));
+        const skipped = key === 'repeats' && checked('mode') === 'polarimetry';
+        const valid = skipped || (value > 0 && (key === 'tint' ? Number.isFinite(value) : Number.isInteger(value)));
         input.setAttribute('aria-invalid', String(!valid));
         error ||= valid ? '' : errors[key];
         settings[key] = value;
@@ -92,11 +93,12 @@ function update() {
     }
     const time = observingTime(settings);
     const minimum = minimumTint(settings);
-    $('#status').textContent = settings.tint < minimum ? `Tint is below the ${formatSeconds(minimum)} minimum for this readout.` : '';
+    const minimumText = settings.model === 'updated' ? minimum + ' s' : formatSeconds(minimum);
+    $('#status').textContent = settings.tint < minimum ? `Tint is below the ${minimumText} minimum for this readout.` : '';
     $('#efficiency_value').textContent = time.efficiency.toFixed(1) + '%';
     $('#elapsed_value').textContent = formatDuration(time.elapsed);
     $('#elapsed_seconds').textContent = time.elapsed.toFixed(1) + ' s';
-    $('#minimum_value').textContent = formatSeconds(minimum);
+    $('#minimum_value').textContent = minimumText;
     for (const {key, value, bar} of parts) {
         value.textContent = formatDuration(time[key]);
         value.title = time[key].toFixed(1) + ' s';
@@ -129,7 +131,7 @@ function syncSubarray(target) {
     }
 }
 
-buildCompareRow('reads', reads => `Plot a line for ${reads} reads`, reads => readsColors[reads]);
+buildCompareRow('reads', pairs => pairs === 1 ? 'Plot a line for CDS' : `Plot a line for ${pairs} read pairs`, pairs => readsColors[pairs]);
 buildCompareRow('subc', x => `Plot a line for ${x} × ${subcPresets[x]}`, x => swatchBackground(subcColors[x], subcDashes[x]));
 createFitsImport();
 $('#settings').addEventListener('input', event => {

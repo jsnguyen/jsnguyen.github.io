@@ -1,4 +1,4 @@
-// Static shaded globes on the city tiles, lit by the current sun. Remove this file, mini-globes.css, land.json and their references to drop them.
+// Static shaded globes on the clock tiles, lit by the current sun. Remove this file, mini-globes.css, land.json and their references to drop them.
 import {findCity} from './cities.js';
 
 const deg = Math.PI / 180;
@@ -7,7 +7,9 @@ const mask = {width: 2880, height: 1440, data: null, lights: null};
 const lights_size = {width: 720, height: 360};
 // The globe fills this share of the canvas, leaving room for the outline.
 const radius = 0.98;
+const greenwich = {latitude: 51.4779, longitude: 0, region: 'Greenwich'};
 const places = new Map();
+let site = greenwich;
 let waiting;
 
 async function loadLand() {
@@ -35,7 +37,10 @@ async function loadLights() {
     mask.lights = lights.map(value => Math.min(1, value));
 }
 
+// UTC shows Greenwich and LST shows the site.
 function placeOf(tile) {
+    if (tile.zone === 'UTC') return greenwich;
+    if (tile.zone === 'LST') return site;
     const id = tile.key + '|' + tile.zone;
     if (!places.has(id)) {
         places.set(id, null);
@@ -110,16 +115,16 @@ function smoothstep(low, high, value) {
     return t * t * (3 - 2 * t);
 }
 
-export function showGlobes(tiles, now) {
+export function showGlobes(tiles, now, currentSite) {
+    site = currentSite;
     if (!mask.data) {
-        waiting ??= loading.then(() => showGlobes(tiles, new Date()));
+        waiting ??= loading.then(() => showGlobes(tiles, new Date(), site));
         return;
     }
     const minute = Math.floor(now / 60000);
     const sun = subsolar(now);
     let ready = true;
     for (const tile of tiles) {
-        if (tile.zone === 'UTC' || tile.zone === 'LST') continue;
         const place = placeOf(tile);
         if (!place) {
             ready = false;
@@ -137,8 +142,9 @@ export function showGlobes(tiles, now) {
             button.addEventListener('click', () => openGlobe(button, tile.title, placeOf(tile)));
             tile.element.prepend(button);
         }
-        if (canvas.dataset.minute === String(minute)) continue;
-        canvas.dataset.minute = minute;
+        const drawn = [minute, place.latitude, place.longitude].join();
+        if (canvas.dataset.drawn === drawn) continue;
+        canvas.dataset.drawn = drawn;
         draw(canvas, place, sun);
     }
     if (ready) reveal();

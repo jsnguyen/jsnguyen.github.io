@@ -32,7 +32,7 @@ async function readHeader(file) {
             if (done) break;
             read += value.length;
             text += decoder.decode(value, {stream: true});
-            if (!text.startsWith('SIMPLE')) break;
+            if (read === text.length && text.length >= cardLength && !text.startsWith('SIMPLE')) break;
             let start = 0;
             for (; start + cardLength <= text.length; start += cardLength) {
                 const card = text.slice(start, start + cardLength);
@@ -66,16 +66,16 @@ function check(name, value) {
     if (input) input.checked = true;
 }
 
-// MULTISAM is the number of MCDS read pairs, which is what the Reads buttons count beyond CDS.
+// MULTISAM counts pairs, so MCDS 2 is distinct from CDS.
 function readsSetting(header, notes) {
-    if (header.SAMPMODE === 2) return 2;
-    if (header.SAMPMODE !== 3 || !Number.isInteger(header.MULTISAM)) {
-        notes.push(`SAMPMODE ${header.SAMPMODE} is not CDS or MCDS, so Reads is unchanged.`);
+    if (header.SAMPMODE === 2) return 1;
+    if (header.SAMPMODE !== 3 || !Number.isInteger(header.MULTISAM) || header.MULTISAM < 1) {
+        notes.push('Could not determine the CDS or MCDS read pairs. Check the read setting.');
         return null;
     }
-    if (readsPresets.includes(header.MULTISAM) && header.MULTISAM > 2) return header.MULTISAM;
-    const nearest = readsPresets.filter(reads => reads > 2).reduce((best, reads) => Math.abs(Math.log(reads / header.MULTISAM)) < Math.abs(Math.log(best / header.MULTISAM)) ? reads : best);
-    notes.push(`MCDS with ${header.MULTISAM} read pairs has no Reads button, so Reads is set to the nearest, ${nearest}.`);
+    if (readsPresets.includes(header.MULTISAM)) return header.MULTISAM;
+    const nearest = readsPresets.reduce((best, reads) => Math.abs(Math.log(reads / header.MULTISAM)) < Math.abs(Math.log(best / header.MULTISAM)) ? reads : best);
+    notes.push(`MCDS with ${header.MULTISAM} read pairs has no preset. Using ${nearest} pairs.`);
     return nearest;
 }
 
@@ -83,9 +83,9 @@ function hwpAngle(header) {
     return typeof header.PCUPR === 'number' ? ((Math.round(header.PCUPR * 10) / 10) % 180 + 180) % 180 : null;
 }
 
-// Dither positions are distinct RAOFF and DECOFF pairs to 0.1 arcsec; offsets are in degrees.
+// Archon headers report RAOFF and DECOFF in arcseconds.
 function ditherKey(header) {
-    return [header.RAOFF, header.DECOFF].map(offset => Math.round((Number(offset) || 0) * 36000)).join(',');
+    return [header.RAOFF, header.DECOFF].map(offset => Math.round((Number(offset) || 0) * 10)).join(',');
 }
 
 function sequence(headers, polarimetry) {
@@ -94,7 +94,7 @@ function sequence(headers, polarimetry) {
     const angles = headers.map(hwpAngle);
     const runs = [];
     angles.forEach((angle, i) => {
-        if (i && angle === angles[i - 1]) runs[runs.length - 1]++;
+        if (i && angle === angles[i - 1] && ditherKey(headers[i]) === ditherKey(headers[i - 1])) runs[runs.length - 1]++;
         else runs.push(1);
     });
     const angleCount = new Set(angles).size;
@@ -115,9 +115,10 @@ function apply(headers) {
     const first = headers[0];
     const notes = [];
     if (!String(first.INSTRUME ?? '').toUpperCase().includes('NIRC2')) notes.push(`INSTRUME is ${first.INSTRUME || 'missing'}, not NIRC2.`);
-    const setup = ['ITIME', 'COADDS', 'SAMPMODE', 'MULTISAM', 'NAXIS1', 'NAXIS2'];
+    const setup = ['ITIME', 'COADDS', 'SAMPMODE', 'MULTISAM', 'NAXIS1', 'NAXIS2', 'FWONAME', 'FILTER'];
     if (headers.some(header => setup.some(key => header[key] !== first[key]))) notes.push('The frames do not all share one setup, so the first frame sets the detector.');
 
+    if (first.SAMPRATE && first.SAMPRATE !== 200) notes.push('The timing model assumes 200 kHz sampling.');
     if (first.ITIME > 0) setValue('#tint_input', first.ITIME);
     if (Number.isInteger(first.COADDS)) setValue('#coadds_input', first.COADDS);
     const reads = readsSetting(first, notes);
@@ -126,18 +127,22 @@ function apply(headers) {
         setValue('#subc_x_input', first.NAXIS1);
         setValue('#subc_y_input', first.NAXIS2);
     }
-    const polarimetry = headers.some(header => typeof header.PCUPR === 'number');
+    // The PCU reports a rotation angle even with the Wollaston out of the beam.
+    const polarimetry = /wollaston/i.test(first.FWONAME) || /wollaston/i.test(first.FILTER);
     check('mode', polarimetry ? 'polarimetry' : 'imaging');
 
     const sampling = {2: 'CDS', 3: `MCDS ${first.MULTISAM}`}[first.SAMPMODE] ?? `SAMPMODE ${first.SAMPMODE}`;
     const parts = [`${first.NAXIS1} × ${first.NAXIS2}`, sampling, `${first.ITIME} s × ${count(first.COADDS, 'coadd')}`];
-    if (headers.length > 1) {
+    if (polarimetry && headers.some(header => hwpAngle(header) === null)) {
+        notes.push('Missing HWP angles. Check the cycle and dither settings.');
+    } else if (headers.length > 1) {
         const found = sequence(headers, polarimetry);
         setValue('#dithers_input', found.dithers);
         if (polarimetry) {
             setValue('#hwp_angles_input', found.angles);
             setValue('#hwp_frames_input', found.frames);
             setValue('#hwp_cycles_input', found.cycles);
+            if (found.angles * found.frames * found.cycles * found.dithers !== headers.length) notes.push('Incomplete or uneven sequence. Check the estimated HWP counts.');
             parts.push(`${count(found.angles, 'HWP angle')}, ${count(found.frames, 'frame')} per angle, ${count(found.cycles, 'cycle')}`);
         } else {
             setValue('#repeats_input', found.repeats);
@@ -163,6 +168,7 @@ async function importFiles(files) {
         status.textContent = results[0].reason.message;
         return;
     }
+    if (headers.every(header => typeof header['DATE-BEG'] === 'string')) headers.sort((a, b) => a['DATE-BEG'].localeCompare(b['DATE-BEG']));
     apply(headers);
     if (failed) status.textContent += ` Skipped ${count(failed, 'file')} that could not be read.`;
 }

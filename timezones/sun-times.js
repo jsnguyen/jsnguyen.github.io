@@ -39,12 +39,19 @@ function placeOf(tile, site) {
     return places.get(id);
 }
 
-// A title, then one row per event, soonest first.
+function element(tag, text, className = '') {
+    const node = document.createElement(tag);
+    node.className = className;
+    node.textContent = text;
+    return node;
+}
+
+// A title, then one cell per event, soonest first.
 function showCountdowns(events, now) {
     events.sort((a, b) => a.date - b.date);
-    banner.replaceChildren(...['Time Until', ...events.flatMap(event => [event.name, duration((event.date - now) / 1000)])].map(text => {
-        const cell = document.createElement('span');
-        cell.textContent = text;
+    banner.replaceChildren(element('span', 'Time Until'), ...events.map(event => {
+        const cell = element('span', '', 'sun-event');
+        cell.append(element('small', event.name), element('b', duration((event.date - now) / 1000)));
         return cell;
     }));
 }

@@ -21,10 +21,10 @@
 
     <!-- uPlot is distributed with its MIT license in vendor/. -->
     <script type="importmap">
-        {"imports": {"./efficiency.js": "./efficiency.js?v=2", "./plots.js": "./plots.js?v=2", "./equation.js": "./equation.js?v=2", "./contour.js": "./contour.js?v=1", "./sliders.js": "./sliders.js?v=1", "./polarimetry.js": "./polarimetry.js?v=1", "./fits-import.js": "./fits-import.js?v=1"}}
+        {"imports": {"./archon.js": "./archon.js?v=1", "./efficiency.js": "./efficiency.js?v=3", "./plots.js": "./plots.js?v=3", "./equation.js": "./equation.js?v=3", "./contour.js": "./contour.js?v=1", "./sliders.js": "./sliders.js?v=1", "./polarimetry.js": "./polarimetry.js?v=2", "./fits-import.js": "./fits-import.js?v=2"}}
     </script>
     <script defer src="vendor/uPlot.iife.min.js"></script>
-    <script type="module" src="app.js?v=3"></script>
+    <script type="module" src="app.js?v=4"></script>
     <script type="module" src="../stars.js?v=3" fetchpriority="low"></script>
 </head>
 <body class="nirc2-efficiency">
@@ -61,7 +61,7 @@
                         <div data-part="integration"><dt>Integration</dt><dd>—</dd></div>
                         <div data-part="nirc2Overhead"><dt>NIRC2 overhead</dt><dd>—</dd></div>
                         <div data-part="aoOverhead"><dt>AO/Tel overhead</dt><dd>—</dd></div>
-                        <div data-part="hwpOverhead" hidden><dt>HWP moves</dt><dd>—</dd></div>
+                        <div data-part="hwpOverhead" hidden><dt>HWP steps</dt><dd>—</dd></div>
                         <div><dt>Min. tint</dt><dd id="minimum_value">—</dd></div>
                     </dl>
                     <p id="status" role="status"></p>
@@ -90,7 +90,7 @@
                         <div class="equation-math" data-tex=""></div>
                         <div class="equation-math equation-constants" data-tex=""></div>
                         <p class="equation-key">t tint, C coadds, D dithers, R repeats, X × Y subarray, N MCDS read pairs (2N reads)</p>
-                        <p id="hwp_key" class="equation-key" hidden>A HWP angles, F frames per angle, N HWP cycles per dither, H HWP moves</p>
+                        <p id="hwp_key" class="equation-key" hidden>A HWP angles, F frames per angle, K HWP cycles per dither, H HWP steps</p>
                     </details>
                 </fieldset>
 
@@ -147,8 +147,8 @@
                             <input type="number" id="hwp_cycles_input" value="1" min="1" step="1" inputmode="numeric">
                         </div>
                         <div class="plot-field">
-                            <label for="hwp_move_input" title="Extra time per HWP move beyond the usual gap between frames">HWP move (s)</label>
-                            <input type="number" id="hwp_move_input" value="12.8" min="0" step="any" inputmode="decimal">
+                            <label for="hwp_move_input" title="Extra time per scripted angle, including the next exposure command">HWP step (s)</label>
+                            <input type="number" id="hwp_move_input" value="12.6" min="0" step="any" inputmode="decimal">
                         </div>
                     </div>
                     <p id="polarimetry_note" class="field-note"></p>
@@ -158,14 +158,16 @@
                     <fieldset class="plot-field">
                         <legend>Compare lines</legend>
                         <div class="segments">
-                            <label><input type="radio" name="compare" value="reads"><span>Reads</span></label>
+                            <label><input type="radio" name="compare" value="reads"><span>Read pairs</span></label>
                             <label><input type="radio" name="compare" value="subc" checked><span>Subarray</span></label>
                         </div>
                     </fieldset>
                     <fieldset class="plot-field">
-                        <legend>Reads</legend>
+                        <legend>CDS or MCDS read pairs</legend>
                         <div class="segments">
-                            <label title="Correlated double sampling"><input type="radio" name="reads" value="2" checked><span>2</span></label>
+                            <label title="Correlated double sampling, one pair"><input type="radio" name="reads" value="1" checked><span>CDS</span></label>
+                            <label title="Multiple CDS"><input type="radio" name="reads" value="2"><span>2</span></label>
+                            <label title="Multiple CDS"><input type="radio" name="reads" value="3"><span>3</span></label>
                             <label title="Multiple CDS"><input type="radio" name="reads" value="4"><span>4</span></label>
                             <label title="Multiple CDS"><input type="radio" name="reads" value="8"><span>8</span></label>
                             <label title="Multiple CDS"><input type="radio" name="reads" value="16"><span>16</span></label>
@@ -203,15 +205,15 @@
                     <summary>About the models</summary>
                     <div class="notes-body">
                         <p><b>Original</b> follows Keck's <a href="https://www2.keck.hawaii.edu/inst/nirc2/nirc2_snr_eff.html">NIRC2 efficiency calculator</a>, written before the November 2023 Archon upgrade. Dither moves take 6 s.</p>
-                        <p><b>Updated</b> is fit to frame headers taken after the upgrade: 14,311 of our frames, checked against 139,541 in the <a href="https://koa.ipac.caltech.edu/">Keck Observatory Archive</a>.</p>
+                        <p><b>Updated</b> uses 200 kHz Archon timing from 15,875 local headers and 139,602 <a href="https://koa.ipac.caltech.edu/">KOA</a> exposures through December 2026. The samples share 4,963 exposures.</p>
                         <ul>
-                            <li>Readout: one 200 kHz read per coadd for CDS, N for MCDS with N read pairs.</li>
-                            <li>Transfer: 52 ns per pixel per read pair, after each coadd.</li>
-                            <li>Between frames: 4.0 s plus 0.28 s per megapixel. Some scripts add about 5 s.</li>
-                            <li>Dither moves: 25 s typical or 9 s fast, with D + 1 moves and none for a single position, as in section 2.4 of the <a href="https://www2.keck.hawaii.edu/inst/nirc2/ObserversManual.html">observer's manual</a>.</li>
+                            <li>Each coadd adds one read time per pair, with one pair for CDS. The fit is (34 + X/8) × (Y + 8) µs. Add 2.06 ms and round up to a whole ms per pair for the minimum tint, giving <a href="https://www2.keck.hawaii.edu/inst/nirc2/genspecs.html">0.170 s for full frame CDS</a>.</li>
+                            <li>Allow 56 ns per pixel per pair for transfer and 4.1 s plus 0.28 s per megapixel per frame. Scripts and AO waits can add several seconds.</li>
+                            <li>Dithers use 25 s per move or 9 s for fast scripts. We budget D + 1 moves as in the <a href="https://www2.keck.hawaii.edu/inst/nirc2/ObserversManual.html#Section2.4">observer's manual</a>, with none for a single position.</li>
                         </ul>
-                        <p><b>Polarimetry</b> follows <a href="https://github.com/UCSB-Exoplanet-Polarimetry-Lab/NIRC2Pol-Ops">NIRC2Pol-Ops</a>' HWP_Rotation_Sequence.sh: each dither runs its HWP cycles through every angle, taking the set frames at each, so repeats become angles × frames × cycles. Each HWP move adds 12.8 s by default, the median extra gap at an HWP step in 1,828 full frame NIRC2-Pol frames (17.7 s against 4.9 s without a move). It is about 9 s at 512 × 512.</p>
-                        <p>Neither model adds the old 15 s per LGS dither, since it no longer applies. Legal subarray sizes follow Keck's <a href="https://www2.keck.hawaii.edu/inst/nirc2/TminSubarrays.html">subarray table</a>.</p>
+                        <p><b>Polarimetry</b> budgets one <a href="https://github.com/UCSB-Exoplanet-Polarimetry-Lab/NIRC2Pol-Ops/blob/main/HWP_Rotation_Sequence.sh">scripted step</a> per angle, including the first. The extra time includes the rotation command and the wait to start the next set of frames. The median was 12.6 s across 2,302 full frame NGS steps with AO closed. The middle half ranged from 4.2 to 14.2 s. Some runs took only 3 to 4 s per step. Subarrays use the full frame estimate.</p>
+                        <p>FITS times span the first exposure start to the last exposure end. The planning total also allows for the initial HWP command, final frame overhead and any outer dither moves. For the script’s optional XY pattern, enter two positions and twice the requested cycles per position, then subtract one dither move from the total.</p>
+                        <p>Neither model adds a separate LGS penalty. Legal subarray sizes follow Keck's <a href="https://www2.keck.hawaii.edu/inst/nirc2/TminSubarrays.html">subarray table</a>.</p>
                     </div>
                 </details>
             </aside>

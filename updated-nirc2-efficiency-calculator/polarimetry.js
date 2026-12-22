@@ -1,12 +1,12 @@
 // Polarimetry mode: half-wave plate cycles at each dither position, as run by NIRC2Pol-Ops' HWP_Rotation_Sequence.sh.
-// Each dither runs C cycles through A angles with F frames per angle, so repeats become A × F × C, and every angle is one HWP move.
+// Each angle starts a new goi command, including the first angle of each cycle.
 // Remove this file, polarimetry.css and their hooks in app.js and index.html to drop the mode.
 const $ = selector => document.querySelector(selector);
 const fields = {
     angles: [$('#hwp_angles_input'), 'Enter a whole number of HWP angles per cycle.'],
     frames: [$('#hwp_frames_input'), 'Enter a whole number of frames per HWP angle.'],
     cycles: [$('#hwp_cycles_input'), 'Enter a whole number of HWP cycles per dither.'],
-    move: [$('#hwp_move_input'), 'Enter an HWP move time of 0 s or more.']
+    move: [$('#hwp_move_input'), 'Enter an HWP step time of 0 s or more.']
 };
 
 function count(number, noun) {
@@ -33,6 +33,6 @@ export function readPolarimetry(settings) {
     settings.repeats = values.angles * values.frames * values.cycles;
     settings.hwpMoves = settings.dithers * values.cycles * values.angles;
     settings.hwpSeconds = values.move;
-    $('#polarimetry_note').textContent = `${count(settings.repeats, 'frame')} per dither, ${count(settings.hwpMoves, 'HWP move')} in all.`;
+    $('#polarimetry_note').textContent = `${count(settings.repeats, 'frame')} per dither, ${count(settings.hwpMoves, 'HWP step')} in all. Allow 12.6 s per step on sky or about 3 s for open-loop calibrations.`;
     return '';
 }

@@ -1,9 +1,10 @@
+import {archonMinimum, archonReadSeconds} from './archon.js';
+
 // Y that "subc N" picks for each X, from the observer's manual Table 5.7.
 export const subcPresets = {1024: 1024, 768: 776, 512: 512, 256: 264, 128: 152, 64: 56};
 
 // Time to read the subarray once at the 200 kHz sample rate, from the original calculator.
-// It matches the manual's Table 5.7 and the readout measured in Archon-era frame headers.
-function readSeconds(x, y) {
+function originalReadSeconds(x, y) {
     const sampleRateKHz = 200;
     const rows = y + 8;
     const pauses = 5000 / sampleRateKHz - 8;
@@ -14,24 +15,23 @@ function readSeconds(x, y) {
 const models = {
     // Keck NIRC2 SNR and Efficiency Calculator, from before the November 2023 Archon upgrade.
     // https://www2.keck.hawaii.edu/inst/nirc2/nirc2_snr_eff.html
-    // Its extra 15 s per LGS dither move is ignored, since LGS dithers no longer carry that penalty.
+    // Neither model includes the old extra 15 s per LGS dither.
     // It counts one fewer move for 5 and 9 dithers without saying why.
     original: {
-        readsPerCoadd: reads => reads,
+        readsPerCoadd: pairs => Math.max(2, pairs),
+        readSeconds: (x, y) => Math.max(originalReadSeconds(x, y), 0.0025),
         transferSeconds: () => 0,
         deadSeconds: (x, y) => 3.05 + 4.65e-6 * x * y,
         moveSeconds: () => 6,
         aoMoves: dithers => dithers === 1 ? 0 : dithers === 5 || dithers === 9 ? dithers : dithers + 1
     },
-    // Fit to NIRC2 frame headers taken after the Archon upgrade: one read time per CDS coadd, N per MCDS coadd
-    // with N read pairs (2N reads), 26 ns per pixel per read after the exposure, the dead time between
-    // back-to-back frames, and dither moves of 25 s typically or 9 s for fast scripted dithers (NGS and LGS
-    // alike). The number of moves follows the observer's manual section 2.4, except that a single position
-    // needs no move.
+    // One read time per pair. Transfer and dead time together estimate the remaining
+    // start-to-start overhead. Dither counts follow the manual's planning convention.
     updated: {
-        readsPerCoadd: reads => reads > 2 ? reads : 1,
-        transferSeconds: (x, y) => 52e-9 * x * y,
-        deadSeconds: (x, y) => 4.0 + 0.28e-6 * x * y,
+        readsPerCoadd: pairs => pairs,
+        readSeconds: archonReadSeconds,
+        transferSeconds: (x, y) => 56e-9 * x * y,
+        deadSeconds: (x, y) => 4.1 + 0.28e-6 * x * y,
         moveSeconds: speed => speed === 'fast' ? 9 : 25,
         aoMoves: dithers => dithers === 1 ? 0 : dithers + 1
     }
@@ -43,14 +43,16 @@ export function legalHeights(x) {
     return Array.from({length: 128}, (_, i) => 8 * (i + 1)).filter(y => x * (y + 8) % 4096 === 0);
 }
 
-export function minimumTint({x, y, reads}) {
-    return Math.max(readSeconds(x, y) * (reads > 2 ? reads : 1), 0.0025);
+// Older settings used reads = 2 for CDS and the pair count for MCDS.
+export function minimumTint({model, x, y, reads, pairs = reads > 2 ? reads : 1}) {
+    if (model === 'original') return Math.max(originalReadSeconds(x, y) * pairs, 0.0025);
+    return archonMinimum(x, y, pairs);
 }
 
-export function timingTerms({model, reads, dithers, x, y, moveSpeed}) {
+export function timingTerms({model, reads, pairs = reads > 2 ? reads : 1, dithers, x, y, moveSpeed}) {
     const m = models[model];
     const terms = {
-        readsPerCoadd: m.readsPerCoadd(reads), readSeconds: minimumTint({x, y, reads: 2}), transferSeconds: m.transferSeconds(x, y),
+        readsPerCoadd: m.readsPerCoadd(pairs), readSeconds: m.readSeconds(x, y), transferSeconds: m.transferSeconds(x, y),
         deadSeconds: m.deadSeconds(x, y), moves: m.aoMoves(dithers), moveSeconds: m.moveSeconds(moveSpeed)
     };
     terms.coaddOverhead = terms.readsPerCoadd * (terms.readSeconds + terms.transferSeconds);

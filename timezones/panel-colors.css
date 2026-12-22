@@ -8,3 +8,5 @@
 .clock-tile[data-color="6"] { --tile-hue: 320; }
 .clock-tile h2 { color: hsl(var(--tile-hue) 85% 86%); }
 .sun-banner { border-color: hsl(36 90% 75% / 0.4); background: linear-gradient(100deg, hsl(36 90% 60% / 0.3), hsl(330 70% 55% / 0.14)), rgba(22, 19, 38, 0.72); }
+.clock-tile[data-clock-key="utc"], .clock-tile[data-clock-key="lst"] { border-color: rgba(255, 255, 255, 0.26); background: linear-gradient(150deg, rgba(150, 156, 172, 0.34), rgba(110, 116, 132, 0.1) 65%), rgba(22, 19, 38, 0.72); }
+.clock-tile[data-clock-key="utc"] h2, .clock-tile[data-clock-key="lst"] h2 { color: #dfe2ea; }

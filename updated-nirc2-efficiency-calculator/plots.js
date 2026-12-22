@@ -1,6 +1,6 @@
 import {minimumTint, observingTime, formatSeconds, subcPresets} from './efficiency.js';
 
-export const readsColors = {2: '#2a78d6', 4: '#6250d6', 8: '#eb6834', 16: '#1baf7a', 32: '#eda100', 64: '#e87ba4', 128: '#008300'};
+export const readsColors = {1: '#2a78d6', 2: '#4089ae', 3: '#a257b2', 4: '#6250d6', 8: '#eb6834', 16: '#1baf7a', 32: '#eda100', 64: '#e87ba4', 128: '#008300'};
 export const subcColors = {1024: '#2a78d6', 768: '#6250d6', 512: '#eb6834', 256: '#1baf7a', 128: '#eda100', 64: '#e87ba4'};
 export const subcDashes = {1024: [], 768: [8, 3, 2, 3, 2, 3], 512: [8, 4], 256: [2, 3], 128: [8, 3, 2, 3], 64: [4, 3]};
 const customColor = '#008300';
@@ -66,9 +66,9 @@ function lineSet(settings) {
     const presetOf = (x, y) => subcPresets[x] === y ? x : null;
     if (settings.compareMode === 'reads') {
         const preset = presetOf(settings.x, settings.y);
-        return [...new Set([settings.reads, ...settings.compareReads])].sort((a, b) => a - b).map(reads => ({
-            label: `${reads} reads`, color: readsColors[reads], dash: preset ? subcDashes[preset] : [],
-            primary: reads === settings.reads, settings: {...settings, reads}
+        return [...new Set([settings.pairs, ...settings.compareReads])].sort((a, b) => a - b).map(pairs => ({
+            label: pairs === 1 ? 'CDS' : `${pairs} pairs`, color: readsColors[pairs], dash: preset ? subcDashes[preset] : [],
+            primary: pairs === settings.pairs, settings: {...settings, pairs}
         })).sort((a, b) => b.primary - a.primary);
     }
     const others = settings.compareSubcs.filter(x => x !== presetOf(settings.x, settings.y)).map(x => [x, subcPresets[x]]);
@@ -82,7 +82,8 @@ function lineSet(settings) {
 }
 
 function timeAt(panel, line, x) {
-    if (panel.key === 'tint' && x < minimumTint(line.settings)) return null;
+    const tint = panel.key === 'tint' ? x : line.settings.tint;
+    if (tint < minimumTint(line.settings)) return null;
     return observingTime({...line.settings, [panel.key]: x});
 }
 

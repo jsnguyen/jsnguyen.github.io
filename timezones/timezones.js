@@ -37,6 +37,8 @@ try {
     const saved = readCookie();
     if (Array.isArray(saved?.zones)) cities = saved.zones.map(restoreCity).filter(Boolean);
     if (Array.isArray(saved?.order)) tileOrder = saved.order.filter(key => typeof key === 'string');
+    // Orders saved while UTC and LST sat outside the grid keep them first.
+    if (tileOrder.length) tileOrder.unshift(...['utc', 'lst'].filter(key => !tileOrder.includes(key)));
     const savedSite = saved?.site;
     if (Number.isFinite(savedSite?.latitude) && Math.abs(savedSite.latitude) <= 90 &&
         Number.isFinite(savedSite.longitude) && Math.abs(savedSite.longitude) <= 180) site = savedSite;
@@ -172,7 +174,7 @@ function refresh() {
         if (clock.date) tile.date.textContent = clock.date;
         if (!tile.offset.hidden) tile.offset.textContent = formatOffset(utcDifference(clock, utcSeconds), tile.zone === 'LST');
     }
-    showGlobes(tiles, now);
+    showGlobes(tiles, now, site);
     showSunTimes(tiles, now, {...site, name: siteName()}, hour12, (zone, date) => readClock(zone, date).seconds);
     if (!document.hidden) timer = setTimeout(refresh, 1000 - Date.now() % 1000);
 }
