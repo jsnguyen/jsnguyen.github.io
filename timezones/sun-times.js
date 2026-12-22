@@ -1,6 +1,6 @@
 import {findCity} from './cities.js';
 import {handoff} from './handoff.js';
-import {showTwilight} from './twilight.js';
+import {nextTwilights} from './twilight.js';
 
 const banner = document.querySelector('.sun-banner');
 const places = new Map();
@@ -39,12 +39,21 @@ function placeOf(tile, site) {
     return places.get(id);
 }
 
+// One row per event, soonest first.
+function showCountdowns(events, now) {
+    events.sort((a, b) => a.date - b.date);
+    banner.replaceChildren(...events.flatMap(event => [event.name, duration((event.date - now) / 1000)]).map(text => {
+        const cell = document.createElement('span');
+        cell.textContent = text;
+        return cell;
+    }));
+}
+
 export function showSunTimes(tiles, now, site, hour12, clockSeconds) {
     const siteEvent = nextEvent(site, now);
     banner.hidden = !siteEvent;
     const siteHandoff = siteEvent && handoff(site, siteEvent, now);
-    if (siteEvent) banner.textContent = (siteHandoff ? 'Handoff in ' + duration((siteHandoff - now) / 1000) + ' · ' : '') + siteEvent.name + ' in ' + duration((siteEvent.date - now) / 1000) + ' at ' + (site.name ?? 'the site');
-    if (siteEvent) showTwilight(banner, site, now, duration);
+    if (siteEvent) showCountdowns([siteEvent, ...(siteHandoff ? [{name: 'Handoff', date: siteHandoff}] : []), ...nextTwilights(site, now)], now);
     for (const tile of tiles) {
         if (!tile.sun) {
             tile.sun = document.createElement('p');

@@ -1,8 +1,0 @@
-/* Second line of the sun banner from twilight.js. Remove this file, that script and their references to drop it. */
-.twilight-times { display: block; color: var(--muted); font-size: 0.82rem; }
-.twilight-times span { white-space: nowrap; }
-night-strip:not([hidden]) + .sun-banner:has(.twilight-times) { margin-top: -70px; }
-@media (max-width: 900px) {
-    /* Hang below the strip so the banner clears the UTC and LST clocks. */
-    night-strip:not([hidden]) + .sun-banner:has(.twilight-times) { margin: -34px 12px 10px; }
-}

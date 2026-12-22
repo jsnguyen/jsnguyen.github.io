@@ -18,3 +18,12 @@ night-strip > .banner-clocks { position: absolute; top: 10px; right: 10px; margi
     .banner-clocks .clock-tile .readout { font-size: 1.15rem; }
 }
 .banner-clocks .clock-tile, .banner-clocks .clock-tile header { cursor: default; touch-action: auto; }
+.banner-clocks .sun-banner { margin: 0; padding: 6px 14px; border-radius: 16px; border-color: rgba(255, 255, 255, 0.22); background: rgba(70, 72, 80, 0.72); font-size: 0.8rem; line-height: 1.25; }
+@media (max-width: 700px) {
+    /* Sun times on the left, UTC above LST on the right, open sky below for the domes. */
+    night-strip { height: 190px; }
+    .banner-clocks { display: grid; grid-template-columns: auto auto; gap: 6px; }
+    .banner-clocks .sun-banner { grid-row: span 2; padding: 6px 12px; }
+    .banner-clocks .clock-tile:has(.sun-time) { grid-template-rows: auto; align-content: center; row-gap: 0; padding: 3px 10px; }
+    .banner-clocks .clock-tile .readout { padding: 0; }
+}
