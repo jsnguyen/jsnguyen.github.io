@@ -17,8 +17,8 @@
     <link rel="stylesheet" href="panel-colors.css?v=2">
     <link rel="stylesheet" href="compact.css?v=3">
     <link rel="stylesheet" href="banner-clocks.css?v=8">
-    <link rel="stylesheet" href="sun-panel.css?v=2">
-    <link rel="stylesheet" href="ticker.css?v=1">
+    <link rel="stylesheet" href="sun-panel.css?v=3">
+    <link rel="stylesheet" href="ticker.css?v=2">
     <link rel="stylesheet" href="mini-globes.css?v=13">
     <link rel="preload" href="land.json?v=2" as="fetch" crossorigin>
     <link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
@@ -49,10 +49,10 @@
             </div>
         </header>
 
+        <div class="ticker" aria-hidden="true"></div>
         <night-strip role="img" aria-label="Cartoon of the Keck domes under the current sky"></night-strip>
         <section class="sun-panel" aria-label="Sun times, UTC and LST">
             <p class="sun-banner" hidden></p>
-            <div class="ticker" aria-hidden="true"></div>
         </section>
         <section id="clocks" aria-label="Live clocks"></section>
         <template id="clock-tile">

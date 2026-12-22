@@ -1,3 +1,3 @@
-/* Section under the night strip with the sun times, UTC, LST and the ticker. Remove this file and its link to drop the layout. */
-.sun-panel { display: flex; flex-wrap: wrap; margin-bottom: 10px; overflow: hidden; border: 1px solid var(--glass-edge, var(--line)); border-radius: 22px; background: linear-gradient(100deg, hsl(36 90% 60% / 0.2), hsl(330 70% 55% / 0.1)), rgba(22, 19, 38, 0.72); box-shadow: var(--glass-shadow, none); }
+/* Section under the night strip with the sun times, UTC and LST. Remove this file and its link to drop the layout. */
+.sun-panel { display: flex; margin-bottom: 10px; overflow: hidden; border: 1px solid var(--glass-edge, var(--line)); border-radius: 22px; background: linear-gradient(100deg, hsl(36 90% 60% / 0.2), hsl(330 70% 55% / 0.1)), rgba(22, 19, 38, 0.72); box-shadow: var(--glass-shadow, none); }
 .sun-panel .sun-banner { margin: 0; padding: 8px 18px; border: 0; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; font-size: 0.85rem; line-height: 1.3; }
