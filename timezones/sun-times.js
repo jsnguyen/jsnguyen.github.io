@@ -1,5 +1,6 @@
 import {findCity} from './cities.js';
 import {handoff} from './handoff.js';
+import {showTwilight} from './twilight.js';
 
 const banner = document.querySelector('.sun-banner');
 const places = new Map();
@@ -43,6 +44,7 @@ export function showSunTimes(tiles, now, site, hour12, clockSeconds) {
     banner.hidden = !siteEvent;
     const siteHandoff = siteEvent && handoff(site, siteEvent, now);
     if (siteEvent) banner.textContent = (siteHandoff ? 'Handoff in ' + duration((siteHandoff - now) / 1000) + ' · ' : '') + siteEvent.name + ' in ' + duration((siteEvent.date - now) / 1000) + ' at ' + (site.name ?? 'the site');
+    if (siteEvent) showTwilight(banner, site, now, duration);
     for (const tile of tiles) {
         if (!tile.sun) {
             tile.sun = document.createElement('p');
