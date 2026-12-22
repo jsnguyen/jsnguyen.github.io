@@ -1,3 +1,3 @@
-/* Plane and satellite overlay from flyby.js. Remove this file, that script and their references to drop it. */
-night-strip .flyby { position: absolute; inset: 0; pointer-events: none; }
-night-strip > .banner-clocks { z-index: 1; }
+/* Moving banner and satellites from flyby.js. Remove this file, that script and their references to drop them. */
+.flyby { position: relative; flex: 1 1 260px; min-height: 60px; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 32px calc(100% - 32px), transparent); mask-image: linear-gradient(90deg, transparent, #000 32px calc(100% - 32px), transparent); }
+.flyby canvas { position: absolute; inset: 0; width: 100%; height: 100%; }

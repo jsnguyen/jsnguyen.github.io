@@ -15,9 +15,10 @@
     <link rel="stylesheet" href="sun-times.css?v=4">
     <link rel="stylesheet" href="night-strip.css?v=1">
     <link rel="stylesheet" href="panel-colors.css?v=2">
-    <link rel="stylesheet" href="compact.css?v=2">
-    <link rel="stylesheet" href="banner-clocks.css?v=6">
-    <link rel="stylesheet" href="flyby.css?v=1">
+    <link rel="stylesheet" href="compact.css?v=3">
+    <link rel="stylesheet" href="banner-clocks.css?v=7">
+    <link rel="stylesheet" href="sun-panel.css?v=1">
+    <link rel="stylesheet" href="flyby.css?v=2">
     <link rel="stylesheet" href="mini-globes.css?v=13">
     <link rel="preload" href="land.json?v=2" as="fetch" crossorigin>
     <link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
@@ -28,8 +29,8 @@
     <script defer src="../targetplotter-js/vendor/astronomy.browser.min.js"></script>
     <script type="module" src="timezones.js?v=8"></script>
     <script type="module" src="night-strip.js?v=5"></script>
-    <script type="module" src="banner-clocks.js?v=2"></script>
-    <script type="module" src="flyby.js?v=1"></script>
+    <script type="module" src="banner-clocks.js?v=3"></script>
+    <script type="module" src="flyby.js?v=2"></script>
 </head>
 <body>
     <canvas id="warp-canvas" aria-hidden="true"></canvas>
@@ -49,7 +50,10 @@
         </header>
 
         <night-strip role="img" aria-label="Cartoon of the Keck domes under the current sky"></night-strip>
-        <p class="sun-banner" hidden></p>
+        <section class="sun-panel" aria-label="Sun times">
+            <p class="sun-banner" hidden></p>
+            <div class="flyby" aria-hidden="true"></div>
+        </section>
         <section id="clocks" aria-label="Live clocks"></section>
         <template id="clock-tile">
             <article class="clock-tile" tabindex="0" aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight" title="Drag to reorder, or use Alt + Left or Right when focused">
