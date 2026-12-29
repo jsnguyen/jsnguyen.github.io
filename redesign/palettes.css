@@ -1,0 +1,43 @@
+/* Each pair is light, then dark. The picker uses the same colors as the pages. */
+[data-mode="light"] { color-scheme: light; }
+[data-mode="dark"] { color-scheme: dark; }
+
+[data-palette="cobalt"] {
+    --paper: light-dark(#f2f5fc, #101a30);
+    --ink: light-dark(#142341, #f2f6ff);
+    --muted: light-dark(#485977, #b8c8e6);
+    --accent: light-dark(#164ac1, #8ebaff);
+    --rule: light-dark(#bbc7de, #394c70);
+}
+
+[data-palette="pine"] {
+    --paper: light-dark(#f3f6ed, #10241f);
+    --ink: light-dark(#16392e, #f1f7eb);
+    --muted: light-dark(#455f54, #b6cfc2);
+    --accent: light-dark(#00654d, #8fe2b6);
+    --rule: light-dark(#b3c9b9, #39584e);
+}
+
+[data-palette="plum"] {
+    --paper: light-dark(#fcf2f6, #281928);
+    --ink: light-dark(#3e203a, #fff1f8);
+    --muted: light-dark(#694e62, #dbc1d3);
+    --accent: light-dark(#a02459, #ff9fc8);
+    --rule: light-dark(#d9bccb, #63405c);
+}
+
+[data-palette="sand"] {
+    --paper: light-dark(#f8f1df, #26221b);
+    --ink: light-dark(#362b1b, #fff6df);
+    --muted: light-dark(#675941, #d7c9af);
+    --accent: light-dark(#795200, #f5d47a);
+    --rule: light-dark(#cfc0a2, #5f5541);
+}
+
+[data-palette="orange"] {
+    --paper: light-dark(#faf7f3, #121111);
+    --ink: light-dark(#282321, #f7f3ec);
+    --muted: light-dark(#655b57, #c5beb8);
+    --accent: light-dark(#b23814, #ff7048);
+    --rule: light-dark(#d3c8c0, #47423f);
+}

@@ -1,0 +1,17 @@
+/* Keep the contact shadow short even on the large gallery image. */
+:root {
+    --edge: light-dark(color-mix(in srgb, var(--ink) 17%, transparent), #0006);
+    --shade: light-dark(color-mix(in srgb, var(--ink) 24%, transparent), #0009);
+}
+
+img, video {
+    box-shadow: 0 2px 4px -1px var(--edge), 0 12px 26px -9px var(--shade);
+}
+
+.portrait { box-shadow: 0 1px 3px var(--edge), 0 5px 12px -3px var(--shade); }
+
+/* These images have transparent edges. Keep the shadow on the silhouette. */
+#keck img {
+    box-shadow: none;
+    filter: drop-shadow(0 5px 6px var(--shade));
+}

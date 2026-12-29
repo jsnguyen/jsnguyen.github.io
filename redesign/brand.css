@@ -1,0 +1,28 @@
+body .brand {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: light-dark(#62656a, #a5a8ae);
+    gap: 0.2rem;
+    font-size: 0.78rem;
+    line-height: 1;
+    letter-spacing: 0.045em;
+}
+
+.brand svg { width: auto; height: 1.8rem; color: var(--accent); }
+
+@media (prefers-reduced-motion: no-preference) {
+    .brand svg:has(#logo-shine) { fill: url("#logo-shine") currentColor; }
+    #logo-shine { --shine: 62%; }
+    [data-mode="light"] #logo-shine { --shine: 26%; }
+}
+
+/* The jSN paths span x=2 to 59.5, slightly right of the viewBox center. */
+.brand svg[viewBox="0 0 60 32"], .brand:not(:has(svg))::before { transform: translateX(-1.25%); }
+.brand:not(:has(svg))::before {
+    content: "";
+    width: 3.375rem;
+    height: 1.8rem;
+    background: url("jsn.svg") center / contain no-repeat;
+}

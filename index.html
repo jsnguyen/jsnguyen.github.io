@@ -1,182 +1,197 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-design="darkroom" data-palette="cobalt" data-mode="dark">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Stack+Sans+Headline:wght@200..700&family=Stack+Sans+Text:wght@200..700&display=swap"
-        rel="stylesheet">
-
-    <title>jayke.io</title>
-
-    <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="perf.css">
-
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
-    <link rel="shortcut icon" href="/favicon.ico">
-    <link rel="manifest" href="/site.webmanifest">
-    <meta name="theme-color" content="#ffffff">
-
-    <script type="module" src="stars.js?v=3"></script>
-
+    <title>Jayke Samson Nguyen · jayke.io</title>
+    <link rel="icon" type="image/png" sizes="96x96" href="redesign/favicon-96x96.png">
+    <link rel="icon" type="image/svg+xml" sizes="any" href="redesign/favicon.svg">
+    <link rel="apple-touch-icon" href="redesign/apple-touch-icon.png">
+    <link rel="stylesheet" href="redesign/base.css">
+    <link rel="stylesheet" href="redesign/darkroom.css">
+    <link rel="stylesheet" href="redesign/palettes.css">
+    <link rel="stylesheet" href="redesign/shadows.css">
+    <link rel="stylesheet" href="redesign/picker.css">
+    <link rel="stylesheet" href="redesign/layouts.css">
+    <link rel="stylesheet" href="redesign/scix.css">
+    <link rel="stylesheet" href="redesign/publications.css">
+    <script src="redesign/picker.js"></script>
+    <script src="redesign/preview.js"></script>
+    <script src="redesign/marks.js" defer></script>
+    <script src="redesign/interactions.js" defer></script>
+    <script src="redesign/darkroom-nav.js" defer></script>
+    <script src="redesign/footer-orbit.js" defer></script>
 </head>
 
 <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="mast wrap">
+        <a class="brand" href="#top">jayke.io</a>
+        <nav aria-label="Main">
+            <a href="#projects">Research</a>
+            <a href="#publications">Publications</a>
+            <a href="#community">Community</a>
+        </nav>
+    </header>
 
-    <canvas id="warp-canvas"></canvas>
+    <main id="main">
+        <div class="opening wrap">
+            <div class="intro" id="intro">
+                <div class="identity">
+                    <h1>Jayke Samson Nguyen</h1>
+                    <p>Sixth-year PhD candidate at <a href="https://astro.ucsd.edu/" title="Department of Astronomy &amp; Astrophysics">UC&nbsp;San&nbsp;Diego</a></p>
+                </div>
+                <div class="bio">
+                    <span class="portrait-frame">
+                        <img class="portrait" src="italy_headshot.jpg" alt="Jayke Samson Nguyen" width="1250" height="1250">
+                        <span class="social-icons">
+                            <a href="https://bsky.app/profile/jayke.io"><img src="icons/Bluesky_Logo.svg" alt="Bluesky"></a>
+                            <a href="https://x.com/AstroJayke"><img src="icons/Logo_of_Twitter.svg" alt="Twitter"></a>
+                            <a href="https://github.com/jsnguyen"><img src="icons/github-mark-white.svg" alt="GitHub"></a>
+                            <a href="https://letterboxd.com/hawtshawt/"><img src="icons/letterboxd-decal-dots-pos-rgb.svg" alt="Letterboxd"></a>
+                            <a href="https://instagram.com/jayketakes/"><img src="icons/Instagram_logo_2022.svg" alt="Instagram"></a>
+                        </span>
+                    </span>
+                    <div>
+                        <p>Hi! I’m an astronomical instrumentationalist interested in directly imaging exoplanets and circumstellar disks.
+                            I build instruments, develop optical models, and use them to look for exoplanets.</p>
+                        <!-- Add a link to your CV here once the file is in place. -->
+                    </div>
+                </div>
+            </div>
 
-    <main>
-        <a href="index.html" class="home-link">
-            <section id="intro">
-                <div class="intro glass-card">
-                    <div class="icon">
-                        <img src="italy_headshot.jpg" style="border-radius: 25%;" />
-                        <div class="icon-text">
-                            <div class="social-media-icons-bar">
-                                <div class="social-media-icon"><a href="https://bsky.app/profile/jayke.io"><img
-                                            src="icons/Bluesky_Logo.svg" /></a></div>
-                                <div class="social-media-icon"><a href="https://x.com/AstroJayke"><img
-                                            src="icons/Logo_of_Twitter.svg" /></a></div>
-                                <div class="social-media-icon"><a href="https://github.com/jsnguyen"><img
-                                            src="icons/github-mark-white.svg" /></a></div>
-                            </div>
-                            <div class="social-media-icons-bar">
-                                <div class="social-media-icon"><a href="https://letterboxd.com/hawtshawt/"><img
-                                            src="icons/letterboxd-decal-dots-pos-rgb.svg" /></a></div>
-                                <div class="social-media-icon"><a href="https://instagram.com/jayketakes/"><img
-                                            src="icons/Instagram_logo_2022.svg" /></a></div>
-                            </div>
-                            <p><a href="mailto:jsn@ucsd.edu">jsn@ucsd.edu</a></p>
+            <section class="research" aria-labelledby="projects">
+                <div class="project-index">
+                    <h2 id="projects">Research</h2>
+                </div>
+                <div class="studies">
+                    <article id="mid-ir">
+                        <div>
+                            <h3>The thermal background at Keck</h3>
+                            <p>This is a blank patch of sky. In the thermal infrared, the telescope itself glows.
+                                I traced some of these patterns to dust on a rotating mirror and a misaligned pupil mask.</p>
                         </div>
-                    </div>
-                    <div class="intro-text">
-                        <h1>
-                            <div class="blinking-line"> Hi! I'm Jayke Samson Nguyen </div>
-                        </h1>
-                        <p> 6th Year PhD Candidate @ <a href="https://astro.ucsd.edu/"> UCSD A&A Department </a></p>
-                        <br>
-                        <p> I'm an astrophysicist working on high-contrast imaging with adaptive
-                            optics. My main science focus is finding and characterizing exoplanets and circumstellar
-                            disks through ground-based direct imaging. </p>
-                        <br>
-                        <p> I work on the full-stack of astronomical instrumentation, from building new instruments, commissioning those instruments, writing data reduction pipelines to reduce the data,
-                            and developing novel post-processing techniques to analyze the data.
-                        </p>
-                        <br>
-                    </div>
-                </div>
-            </section>
-        </a>
+                        <span class="media-frame">
+                            <img src="redesign/keck-sky.png" alt="Bright and dark patches across a thermal infrared exposure of blank sky taken with Keck’s NIRC2 camera" width="915" height="924">
+                        </span>
+                    </article>
 
-        <div class="card glass-card">
-            <section id="projects">
-                <div class="section-header">
-                    <h2>Research</h2>
-                </div>
+                    <article id="keck">
+                        <div>
+                            <h3>Understanding Keck’s adaptive optics</h3>
+                            <p>I wrote software to sharpen images at Keck.
+                                Now I’m comparing what a star looks like in ORKID, Keck’s visible light camera, with what my simulations predict.</p>
+                        </div>
+                        <span class="media-frame">
+                            <img src="images/wfe_plot.png" alt="A wavefront map of Keck’s segmented pupil" width="984" height="984">
+                        </span>
+                    </article>
 
-                <div class="project-card">
-                    <div class="project-text">
-                        <h3>Direct Imaging of Exoplanets in the Mid-IR </h3>
-                        <p>I'm looking for exoplanets in the mid-IR (>4.7 µm). Planets at these wavelengths are older
-                            and colder than the current population of planets we've directly imaged.
-                        </p>
-                    </div>
-                    <video autoplay loop muted playsinline>
-                        <source src="images/square.webm" type="video/webm">
-                    </video>
-                </div>
-
-                <div class="project-card">
-                    <div class="project-text">
-                        <h3> Keck Adaptive Optics Image Sharpening </h3>
-                        <p> I previously worked on updating the image sharpening code for the Keck adaptive optics
-                            benches with newer gradient-based phase retrieval algorithms. </p>
-                    </div>
-                    <img src="images/wfe_plot.png" />
-                </div>
-
-                <div class="project-card">
-                    <div class="project-text">
-                        <h3>The Pyramid Wavefront Sensor Upgrade of GPI 2.0 </h3>
-                        <p>I helped build and integrate the new pyramid wavefront sensor going into the Gemini Planet Imager 2.0.
-                        </p>
-                    </div>
-                    <img src="images/prism.jpg" />
-                </div>
-
-                <div class="project-card">
-                    <div class="project-text">
-                        <h3>GPI 2.0 AO Simulations</h3>
-                        <p>I've developed AO simulations of the new AO system on GPI 2.0 using HCIpy. The simulations
-                            were designed to test performance and efficacy of the upgrades to the system. </p>
-                    </div>
-                    <video autoplay loop muted playsinline>
-                        <source src="images/psf.webm" type="video/webm">
-                    </video>
+                    <article id="pyramid">
+                        <div>
+                            <h3>Building the Gemini Planet Imager</h3>
+                            <p>I helped align and test the new pyramid wavefront sensor for GPI 2.0.
+                                I also ran simulations to find out how faint a star we could use to guide the adaptive optics system.</p>
+                        </div>
+                        <span class="media-frame">
+                            <img src="images/prism.jpg" alt="The pyramid optic illuminated in orange on the GPI 2.0 bench" width="900" height="900">
+                        </span>
+                    </article>
                 </div>
             </section>
         </div>
 
-        <div class="card glass-card">
-            <section id="publications">
-                <div class="section-header">
-                    <h2> Publications </h2>
+        <div class="wrap lower">
+            <!-- Optional sections. Write inside each block, then remove its hidden attribute. -->
+            <section class="entry" id="observing" hidden>
+                <h2>At the telescope</h2>
+                <div>
+                    <h3><!-- Date, telescope and target --></h3>
+                    <p><!-- Pick one moment from the night. What did you change after seeing the first exposure? --></p>
                 </div>
-
-                <a
-                        href="https://scixplorer.org/search?d=general&fq=%7B%21type%3Daqp+v%3D%24fq_author%7D&fq_author=(author_facet_hier%3A%220%5C%2FNguyen%2C+J%22)+AND+(author_facet_hier%3A%221%5C%2FNguyen%2C+J%5C%2FNguyen%2C+Jayke+S%22+OR+author_facet_hier%3A%221%5C%2FNguyen%2C+J%5C%2FNguyen%2C+Jayke%22+OR+author_facet_hier%3A%221%5C%2FNguyen%2C+J%5C%2FNguyen%2C+J++S%22)&n=10&p=1&q=Jayke+Nguyen&sort=date+desc">
-                    <div class="code-project-card glass-card">
-                        <div class="code-project-card-header">
-                            <img src="icons/article_person_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg" />
-                            <h3> SciXplorer </h3>
-                        </div>
-                        <p> First and n-th author publications. </p>
-                    </div>
-                </a>
-                <br>
             </section>
-        </div>
 
-        <div class="card glass-card">
-            <section id="community">
-                <div class="paragraph-text">
-                    <div class="section-header">
-                        <h2>Community Service/Outreach</h2>
-                    </div>
-
-                    <h3><a href="https://x.com/AoTSD/"> Astro On Tap, San Diego </a></h3>
-                    <p>I previously hosted and gave talks for Astronomy on Tap in San Diego! AoT is a bi-monthly event that
-                        provides free, public talks about astronomy and astrophysics at a brewery, most commonly at Duckfoot Brewing in Miramar. </p>
-
-                    <h3><a href="https://center.ucsd.edu/mentor-village/cohort">Cohort Program</a></h3>
-                    <p>I'm currently a mentor for the Cohort program, a program for providing group mentorship for
-                        students at all stages throughout their undergraduate careers. </p>
-
-                    <h3>Astro Graduate Council</h3>
-                    <p>I was the founding president (2021-2023) of the Astro Graduate Council, a student organization
-                        for representing graduate students within the A&A department.</p>
-
-                    <a href="https://www.akamaihawaii.org/">
-                        <h3>Akamai Workforce Initative</h3>
+            <section class="entry" id="publications">
+                <header class="publications-heading">
+                    <h2>Publications</h2>
+                    <a class="scix" href="https://scixplorer.org/search?d=general&amp;fq=%7B%21type%3Daqp+v%3D%24fq_author%7D&amp;fq_author=(author_facet_hier%3A%220%5C%2FNguyen%2C+J%22)+AND+(author_facet_hier%3A%221%5C%2FNguyen%2C+J%5C%2FNguyen%2C+Jayke+S%22+OR+author_facet_hier%3A%221%5C%2FNguyen%2C+J%5C%2FNguyen%2C+Jayke%22+OR+author_facet_hier%3A%221%5C%2FNguyen%2C+J%5C%2FNguyen%2C+J++S%22)&amp;n=10&amp;p=1&amp;q=Jayke+Nguyen&amp;sort=date+desc">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg>
+                        <span>My publications on SciX</span>
                     </a>
-                    <p>I previously was an instructor for the Akamai program. Using backwards design, I helped develop a
-                        day-long STEM project to teach fundamental engineering skills to undergraduate researchers
-                        beginning their research careers.</p>
+                </header>
+                <div class="paper-group">
+                    <h3>First Author Publications</h3>
+                    <ul>
+                        <li><strong>J. S. Nguyen</strong>, C. Guthery, J. Taylor, M. Cisse, A. Bouchez, J. N. Ashcraft, Q. Konopacky, “<cite>Enhanced Image Sharpening for Keck AO Using Two-Stage Phase Retrieval</cite>”, Jul. 2026, Proc. SPIE Astronomical Telescopes + Instrumentation, <a href="https://doi.org/10.1117/12.3105296">http://dx.doi.org/10.1117/12.3105296</a></li>
+                        <li><strong>J. S. Nguyen</strong>, Q. M. Konopacky, W. Thompson, N. Popenoe, and B. Macintosh. “<cite>Ground-based Mid-IR Direct Imaging: The Origin of the Thermal Background on the Keck II Telescope and Correcting Instrumental Systematics.</cite>”, Sep. 2025, Publications of the Astronomical Society of the Pacific, <a href="https://doi.org/10.1088/1538-3873/ae015f">https://doi.org/10.1088/1538-3873/ae015f</a></li>
+                        <li><strong>J. Nguyen</strong>, S. M. Ammons, K. Dennison, E. V. Garcia, J. R. Lu, S. McMillan, and M. Salama. "<cite>Trigonometric Parallaxes of Two T Dwarfs with Keck and ShaneAO Astrometry</cite>", Aug. 2021, Publications of the Astronomical Society of the Pacific, <a href="https://doi.org/10.1088/1538-3873/ac17e3">https://doi.org/10.1088/1538-3873/ac17e3</a></li>
+                    </ul>
                 </div>
+                <div class="paper-group">
+                    <h3>Publications With Significant Contributions</h3>
+                    <ul>
+                        <li>N. Wolff, <strong>J. S. Nguyen</strong>, et al., “<cite>Gemini Planet Imager 2.0: Simulated Performance of the AO Upgrade</cite>”, Jul. 2026, Proc. SPIE Astronomical Telescopes + Instrumentation, <a href="https://doi.org/10.1117/12.3102929">http://dx.doi.org/10.1117/12.3102929</a></li>
+                        <li>B. L. Lewis, M. Zhang, M. A. Millar-Blanchaer, E. Marin, <strong>J. S. Nguyen</strong>, et al., “<cite>NIRC2-Pol: First Light of Near-Infrared Polarimetry on Keck II</cite>”, Submitted to AAS Journals</li>
+                        <li>C. R. Do Ó, J. Bae, Q. M. Konopacky, <strong>J. S. Nguyen</strong>, et al. “<cite>On the Orbital Evolution of Multiple Wide Super-Jupiters: How Disk Migration and Dispersal Shape the Stability of the PDS 70 System</cite>”, Dec. 2025, The Astrophysical Journal, <a href="https://doi.org/10.3847/1538-4357/ae12ec">https://doi.org/10.3847/1538-4357/ae12ec</a></li>
+                        <li>Saavidra Perera, Jérôme Maire, Clarissa R. Do Ó, <strong>J. S. Nguyen</strong>, et al. "<cite>GPI 2.0: pre-integrated pyramid wavefront sensor results</cite>", Aug. 2024, Proc. SPIE Astronomical Telescopes + Instrumentation, <a href="https://doi.org/10.1117/12.3020360">https://doi.org/10.1117/12.3020360</a></li>
+                        <li>C. R. Do Ó, S. Perera, J. Maire, <strong>J. S. Nguyen</strong>, et al. "<cite>GPI 2.0: Performance Evaluation of the Wavefront Sensor’s EMCCD</cite>", Oct. 2023. Proc. AO4ELT7, <a href="https://arxiv.org/abs/2310.06276">https://arxiv.org/abs/2310.06276</a></li>
+                        <li>R. Bowens-Rubin, <strong>J. Nguyen</strong>, P. Hinz, M. Salama, and W. Thompson, “<cite>An on-sky investigation into factors limiting the performance of Keck-NIRC2 for conducting infrared high-contrast imaging</cite>”, Aug. 2024, Proc. SPIE Astronomical Telescopes + Instrumentation, <a href="https://doi.org/10.1117/12.3018160">https://doi.org/10.1117/12.3018160</a></li>
+                    </ul>
+                </div>
+            </section>
 
+            <section class="entry" id="software" hidden>
+                <h2>Software</h2>
+                <div>
+                    <h3><!-- Name and public repository link --></h3>
+                    <p><!-- What problem made you write it? Link to a small example. --></p>
+                </div>
+            </section>
+
+            <section class="entry" id="community">
+                <h2>Community</h2>
+                <div>
+                    <article>
+                        <h3><a href="https://x.com/AoTSD/">Astronomy on Tap</a></h3>
+                        <p>I used to host and give talks for Astronomy on Tap in San Diego! We held free public talks about astronomy and astrophysics at local breweries, usually Duck Foot Brewing in Miramar.</p>
+                    </article>
+                    <article>
+                        <h3><a href="https://center.ucsd.edu/mentor-village/cohort">Cohort Program</a></h3>
+                        <p>I mentor students in the Cohort Program, which provides group mentorship throughout their undergraduate years.</p>
+                    </article>
+                    <article>
+                        <h3>Astro Graduate Council</h3>
+                        <p>From 2021 to 2023, I was the founding president of the Astro Graduate Council. The council represents graduate students in the Astronomy &amp; Astrophysics department.</p>
+                    </article>
+                    <article>
+                        <h3><a href="https://www.akamaihawaii.org/">Akamai Workforce Initiative</a></h3>
+                        <p>As an instructor for Akamai, I used backwards design to help plan a day-long STEM project. We taught basic engineering skills to undergraduates just getting started in research.</p>
+                    </article>
+                </div>
+            </section>
+
+            <section class="entry" id="talks" hidden>
+                <h2>Talks</h2>
+                <div>
+                    <h3><!-- Talk title, audience, place and date --></h3>
+                    <p><!-- Link to slides or a recording. What did someone ask you afterwards? --></p>
+                </div>
+            </section>
+
+            <section class="entry" id="elsewhere" hidden>
+                <h2>Outside astronomy</h2>
+                <div>
+                    <h3><!-- A photograph, a film, or something you’re making --></h3>
+                    <p><!-- Put your own caption or a short note here. --></p>
+                </div>
             </section>
         </div>
-
     </main>
 
-    <footer>
-        <span><a href="tools/" rel="nofollow" aria-label="2026, tools directory" style="color: inherit; text-decoration: none;">2026</a> jayke.io</span>
+    <footer class="wrap">
+        <span><a class="year" href="tools/" rel="nofollow" aria-label="2026, tools directory">2026</a> jayke.io</span>
     </footer>
-
 </body>
 
 </html>

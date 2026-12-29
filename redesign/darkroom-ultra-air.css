@@ -1,0 +1,18 @@
+@font-face {
+    font-family: "Ultra Air";
+    src: url("fonts/ultra-air-reduced.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* Remove this stylesheet's import from darkroom.css to restore Stack Sans. */
+body { --sans: "Ultra Air", sans-serif; }
+body .brand, body h1, body h2, body h3, body .entry h2 { font-weight: 400; }
+body h2, body h3 { letter-spacing: -0.02em; }
+body h1 { letter-spacing: -0.029em; line-height: 1.05; }
+body .intro h1 { font-size: min(5.9vw, 5.6rem); }
+
+@media (max-width: 51rem) {
+    body .intro h1 { font-size: clamp(1.7rem, 9vw, 3.8rem); }
+}

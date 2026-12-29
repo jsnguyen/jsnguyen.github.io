@@ -1,0 +1,55 @@
+@import url("darkroom-nav.css");
+@import url("darkroom-ultra-air.css");
+@import url("brand.css");
+@import url("darkroom-corners.css");
+
+:root {
+    color-scheme: dark;
+    --paper: #121111;
+    --ink: #f7f3ec;
+    --accent: #ff7048;
+    --rule: #47423f;
+    --muted: #c5beb8;
+    --width: 82rem;
+}
+
+.wrap { width: min(var(--width), 92%); }
+.mast { padding-block: 1.4rem; }
+
+h1 {
+    font-size: clamp(3.25rem, 5.9vw, 5.6rem);
+    font-weight: 530;
+    line-height: 0.96;
+    letter-spacing: -0.065em;
+}
+
+.identity p { color: var(--muted); font-size: 1rem; }
+.bio { margin-top: 2.25rem; gap: 1.25rem; }
+.bio p { max-width: 42ch; }
+.portrait-frame { display: block; flex: none; width: clamp(4rem, 6vw, 5.25rem); margin-top: 0.25rem; }
+.portrait { width: 100%; }
+.media-frame { display: block; min-width: 0; }
+.opening { padding-block: 1.5rem 4rem; }
+.intro { padding-top: 1.25rem; }
+.project-index { margin-block: 3rem 1rem; }
+h2, h3 { font-size: 1.8rem; letter-spacing: -0.04em; }
+.studies p { font-size: 1rem; color: var(--muted); margin-top: 0.75rem; }
+.studies article { margin-top: 2rem; }
+.entry { grid-template-columns: 44% 50%; justify-content: space-between; gap: 1.25rem; }
+.entry h2 { font-size: clamp(1.8rem, 3.8vw, 3.5rem); font-weight: 420; }
+.entry h2 a { text-decoration: none; }
+.entry h2 a::after { content: " ↗"; color: var(--accent); font-size: 0.6em; vertical-align: top; }
+footer { color: var(--muted); }
+
+@media (max-width: 51rem) {
+    .wrap { width: min(89%, 35rem); }
+    .mast { row-gap: 0; padding-block: 0.55rem; }
+    .mast nav { width: 100%; column-gap: 1.25vw; }
+    .brand { margin: auto; }
+    .intro { padding: 0; }
+    h1 { font-size: clamp(2.75rem, 12.75vw, 4.75rem); }
+    .intro h1 { font-size: clamp(2rem, 10.3vw, 4rem); }
+    .bio { display: flow-root; font-size: 1rem; margin-top: 1.25rem; }
+    .portrait-frame { width: clamp(3.75rem, 16vw, 5rem); }
+    .entry { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>jayke.io · Preview</title>
+    <link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
+    <link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="stylesheet" href="compare.css">
+    <link rel="stylesheet" href="palettes.css">
+    <link rel="stylesheet" href="picker.css">
+    <script src="picker.js" defer></script>
+    <script src="marks.js" defer></script>
+    <script src="compare.js" defer></script>
+</head>
+
+<body>
+    <header>
+        <h1>jayke.io</h1>
+        <div class="pages">
+            <select aria-label="Section">
+                <option value="home">Home</option>
+                <option value="projects">Research</option>
+                <option value="publications">Publications</option>
+                <option value="community">Community</option>
+            </select>
+            <a id="open" href="../index.html" target="_blank" rel="noopener">Open full size</a>
+        </div>
+        <form class="picker" aria-label="Colors"></form>
+    </header>
+    <main>
+        <figure>
+            <figcaption>Desktop <a id="logos" href="logos.html">Logo studies</a> <span>1280 × 844</span></figcaption>
+            <div class="window">
+                <iframe title="Desktop preview" width="1280" height="844"></iframe>
+            </div>
+        </figure>
+        <figure class="mobile">
+            <figcaption>Phone <a id="phone-logos" href="logos.html">Logo studies</a> <span>390 × 844</span></figcaption>
+            <div class="window">
+                <iframe title="Phone preview" width="390" height="844"></iframe>
+            </div>
+        </figure>
+    </main>
+    <noscript><a href="../index.html">Open the site</a></noscript>
+</body>
+
+</html>

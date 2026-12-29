@@ -1,0 +1,22 @@
+/* The built-in image shadows follow these rounded corners. */
+.portrait, .appearance button, .dock a, .skip { border-radius: 0.375rem; }
+.media-frame :is(img, video:not(:fullscreen)), .mast .dock { border-radius: 0.625rem; }
+.dock .dock-marker { border-radius: 1px; }
+.media-frame video:focus-visible { outline-offset: -4px; }
+
+.appearance button { padding-inline: 0.65rem; }
+.appearance button, .skip { outline-offset: -3px; }
+.appearance button {
+    background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+
+@media (hover: hover) {
+    .appearance button:hover, .dock a:hover {
+        background: color-mix(in srgb, var(--accent) 14%, transparent);
+    }
+}
+
+@media (max-width: 51rem) {
+    .mast .dock { padding-inline: 0.65rem; }
+    .mast .dock a { min-width: max-content; padding-inline: 0.3rem; }
+}
