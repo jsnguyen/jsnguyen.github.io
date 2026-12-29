@@ -11,7 +11,7 @@ document.querySelector("footer .year").addEventListener("click", event => {
 
     link.insertAdjacentHTML("beforeend", `
         <svg aria-hidden="true" width="1" height="1" fill="var(--accent)">
-            <g stroke-width="1.6" stroke="var(--ink)">
+            <g transform="scale(0)" stroke-width="1.6" stroke="var(--ink)">
                 <ellipse rx="23" ry="5.5" fill="none"/>
                 <circle r="13" stroke="var(--paper)"/>
                 <path d="M-23 0a23 5.5 0 0 0 46 0" fill="none"/>
@@ -36,7 +36,7 @@ document.querySelector("footer .year").addEventListener("click", event => {
         { transform: "translate(39px, -30px) rotate(-24deg) scale(1.08)", offset: 0.4 },
         { transform: "translate(62px, -31px) rotate(-16deg) scale(1)", offset: 0.68 },
         { transform: "translate(122px, -8px) rotate(12deg) scale(0)" }
-    ], { duration: 660, easing: "ease-in-out" });
+    ], { duration: 660, easing: "ease-in-out", fill: "both" });
 
     event.preventDefault();
     orbit.onfinish = () => {

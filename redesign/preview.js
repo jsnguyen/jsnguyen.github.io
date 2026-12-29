@@ -5,6 +5,11 @@ Object.assign(document.documentElement.dataset, initial_colors);
 
 function apply_colors(colors) {
     Object.assign(document.documentElement.dataset, colors);
+    // Carry the selected colors between the homepage and the directory only.
+    const defaults = colors.palette === "cobalt" && colors.mode === "dark";
+    for (const link of document.querySelectorAll("a.year, a.home-link")) {
+        link.search = defaults ? "" : new URLSearchParams(colors);
+    }
     const controls = document.querySelector(".appearance");
     if (controls) {
         controls.elements.palette.value = colors.palette;
@@ -58,7 +63,11 @@ function add_appearance_controls() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-    if (location.protocol === "file:") document.querySelector(".year").href += "index.html";
+    if (location.protocol === "file:") {
+        for (const link of document.querySelectorAll("a.year, a.home-link, .app-grid a")) {
+            if (link.pathname.endsWith("/")) link.pathname += "index.html";
+        }
+    }
     const selected = Object.hasOwn(marks, logo) ? logo : "initials";
     const brand = document.querySelector(".brand");
     brand.insertAdjacentHTML("afterbegin", mark_svg(selected));

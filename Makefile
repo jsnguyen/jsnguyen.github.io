@@ -12,8 +12,9 @@ font check:
 	labels=$$(sed -n 's/^[[:space:]]*name: "\(.*\)",$$/\1/p' redesign/marks.js); \
 	scan=$$(mktemp -d); \
 	trap 'rm -r "$$scan"' EXIT; \
-	mkdir "$$scan/redesign"; \
+	mkdir "$$scan/redesign" "$$scan/tools"; \
 	cp redesign/*.css redesign/*.html "$$scan/redesign/"; \
+	cp tools/index.html tools/tools.css tools/app-grid.css "$$scan/tools/"; \
 	sed 's/Ó//g' index.html > "$$scan/index.html"; \
 	cd "$(ULTRA_AIR)"; \
 	uv run --python 3.13 reduce.py "$$scan" --stylesheet redesign/darkroom-ultra-air.css \
