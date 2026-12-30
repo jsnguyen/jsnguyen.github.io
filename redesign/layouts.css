@@ -1,17 +1,26 @@
 html[data-design="darkroom"] {
     --width: 74rem;
+    --label-gap: 0.5rem;
+    --item-gap: 1rem;
+    --section-gap: 1.5rem;
+    --column-gap: clamp(1.5rem, 3vw, 2.5rem);
 
     & .mast { justify-content: flex-start; padding-block: 0.75rem; }
+    &.has-dock .mast { padding-block: var(--item-gap) var(--section-gap); }
+    &.has-dock .appearance { gap: var(--label-gap); }
+    &.has-dock footer { padding-block: var(--section-gap); }
     & .brand { margin: 0; }
     & .intro { padding-top: 0; }
     & .intro h1 { font-size: clamp(2.6rem, 5vw, 4.75rem); }
-    & .identity p { margin-top: 0.55rem; }
-    & .bio { margin-top: 1.25rem; }
+    & .identity p { margin-top: var(--label-gap); }
     & .portrait-frame { margin: 0; float: none; }
-    & .project-index h2 { scroll-margin-top: 1.5rem; }
+    & .project-index h2 { scroll-margin-top: var(--section-gap); }
     & .studies img { max-width: none; background: #000; }
     & .studies :is(#mid-ir, #pyramid) img { object-fit: cover; }
-    & .entry h2 { font-size: clamp(1.7rem, 3.2vw, 2.75rem); }
+    & .project-index h2, & .entry h2 {
+        font-size: clamp(1.7rem, 3.2vw, 2.75rem);
+        text-box: trim-both cap alphabetic;
+    }
 }
 
 @media (max-width: 51rem) {
@@ -20,20 +29,21 @@ html[data-design="darkroom"] {
 
 /* Introduction */
 html[data-design="darkroom"] {
-    & .opening { display: block; padding-top: 0.45rem; }
+    & .opening { display: block; padding-block: 0 var(--section-gap); }
+    & .lower .entry { padding-block: var(--section-gap); gap: var(--section-gap) var(--column-gap); }
     & .intro {
         display: grid;
         grid-template-columns: auto 1fr;
-        gap: 0.7rem clamp(1.5rem, 3vw, 3rem);
+        gap: var(--item-gap) var(--column-gap);
         align-items: center;
-        margin-bottom: 1.5rem;
+        margin-bottom: var(--section-gap);
     }
     & .bio { display: contents; }
     & .portrait-frame { grid-area: 1 / 1 / 3; width: clamp(9rem, 13vw, 11rem); }
     & .bio p { max-width: 67ch; }
 
     @media (max-width: 51rem) {
-        & .intro { --portrait-size: clamp(4.5rem, 21vw, 7rem); gap: 1.15rem; }
+        & .intro { --portrait-size: clamp(4.5rem, 21vw, 7rem); gap: var(--item-gap); }
         & .portrait-frame { grid-area: 1 / 1; width: var(--portrait-size); }
         & .intro h1 { font-size: clamp(1.7rem, 7.1vw, 2.85rem); }
         & .identity p { font-size: 0.92rem; }
@@ -58,16 +68,14 @@ html {
 
 /* Community and profile links */
 html[data-design="darkroom"] {
-    & #community { grid-template-columns: 1fr; padding-block: 1.6rem; scroll-margin-top: 1.25rem; }
-    & #community > div { display: grid; gap: 1.25rem 2.5rem; }
+    & #community { grid-template-columns: 1fr; scroll-margin-top: var(--section-gap); }
+    & #community > div { display: grid; gap: var(--section-gap) var(--column-gap); }
     & #community h3 { font-size: clamp(1.2rem, 1.8vw, 1.4rem); }
-    & #community p { margin-top: 0.35rem; color: var(--muted); font-size: 1rem; }
+    & #community p { margin-top: var(--label-gap); color: var(--muted); font-size: 1rem; }
     & #community article { margin-bottom: 0; }
     & .social-icons { width: auto; margin: 0.125rem -0.375rem -0.5rem; }
     @media (min-width: 51.01rem) {
         & #community > div { grid-template-columns: repeat(2, 1fr); }
-        & .opening { padding-bottom: 6rem; }
-        & .intro { padding-top: 0.4rem; }
     }
     @media (max-width: 51rem) {
         & .portrait-frame { display: contents; }
@@ -75,7 +83,6 @@ html[data-design="darkroom"] {
         & .social-icons { grid-area: 3 / 1 / 4 / -1; justify-self: center; width: 13.75rem; margin: -0.5rem 0; }
     }
     @media (min-width: 51.01rem) and (max-height: 51rem) {
-        & .intro { padding-top: 0; }
         & .bio { line-height: 1.4; }
     }
 }
@@ -96,9 +103,17 @@ html[data-design="darkroom"] {
 
 /* Research gallery */
 html[data-design="darkroom"] {
-    & .project-index { margin: 0; padding: 1.3rem 0; border-top: 1px solid var(--rule); }
-    & .studies { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2vw; counter-reset: frame; }
-    & .studies article {
+    & .project-index { margin: 0; padding-block: var(--section-gap); border-top: 1px solid var(--rule); }
+    & .studies [data-placeholder] { display: none !important; }
+    & .studies:not([data-layout="exposure"]) figcaption, & .book .jacket figcaption { display: none; }
+}
+
+html[data-design="darkroom"] .studies:where(:not([data-layout="exposure"])) {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2vw;
+    counter-reset: frame;
+    & article {
         position: relative;
         display: flex;
         flex-direction: column-reverse;
@@ -109,29 +124,26 @@ html[data-design="darkroom"] {
         margin: 0;
         counter-increment: frame;
     }
-    & .studies p { display: none; }
-    & .studies img { max-height: clamp(12rem, 100svh - 35.5rem, 26rem); }
-    & .studies h3 { font-size: clamp(1.04rem, 1.45vw, 1.15rem); }
-    & .studies button { text-align: left; display: flex; align-items: center; gap: 0.6rem; line-height: 1.25; }
-    & .studies button::before { content: counter(frame, decimal-leading-zero); color: var(--accent); font-size: 0.8rem; }
-    & .studies button::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 0.625rem; }
-    & .studies button:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 2px; }
+    & p { display: none; }
+    & img { max-height: clamp(12rem, 100svh - 35.5rem, 26rem); }
+    & h3 { font-size: clamp(1.04rem, 1.45vw, 1.15rem); }
+    & button { text-align: left; display: flex; align-items: center; gap: 0.6rem; line-height: 1.25; }
+    & button::before { content: counter(frame, decimal-leading-zero); color: var(--accent); font-size: 0.8rem; }
+    & button::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 0.625rem; }
+    & button:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 2px; }
 
     @media (max-width: 51rem) {
-        & .project-index { padding-block: 1rem; }
-        & .studies {
-            grid-template-columns: none;
-            grid-auto-flow: column;
-            grid-auto-columns: min(85%, 21rem);
-            gap: 1rem;
-            overflow-x: auto;
-            scroll-snap-type: x mandatory;
-            padding: 0.5rem 0.4rem 1.5rem;
-            margin-inline: -0.4rem;
-            user-select: none;
-        }
-        & .studies article { scroll-snap-align: start; scroll-margin-inline: 0.4rem; }
-        & .studies img { max-height: none; }
+        grid-template-columns: none;
+        grid-auto-flow: column;
+        grid-auto-columns: min(85%, 21rem);
+        gap: 1rem;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        padding: 0.5rem 0.4rem 1.5rem;
+        margin-inline: -0.4rem;
+        user-select: none;
+        & article { scroll-snap-align: start; scroll-margin-inline: 0.4rem; }
+        & img { max-height: none; }
     }
 }
 
@@ -149,7 +161,7 @@ html:has(.enlargement[open]) { overflow: hidden; }
 .enlargement::backdrop { background: #030812cd; }
 .enlargement .image-controls { margin-bottom: 0.5rem; font-size: 0.95rem; }
 .enlargement .image-controls button:last-child { margin-left: auto; }
-.enlargement img { width: 100%; max-height: 55svh; object-fit: contain; border-radius: 0.5rem; background: #000; }
+.enlargement :is(img, video) { width: 100%; max-width: none; max-height: 55svh; object-fit: contain; border-radius: 0.5rem; background: #000; }
 .enlargement h3 { margin-top: 1.3rem; font-size: clamp(1.25rem, 3vw, 1.75rem); }
 .enlargement p { color: var(--muted); font-size: 1rem; }
 

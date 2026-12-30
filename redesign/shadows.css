@@ -11,7 +11,7 @@ img, video {
 .portrait { box-shadow: 0 1px 3px var(--edge), 0 5px 12px -3px var(--shade); }
 
 /* These images have transparent edges. Keep the shadow on the silhouette. */
-#keck img {
+.studies:not([data-layout="shelf"]) #keck img {
     box-shadow: none;
     filter: drop-shadow(0 5px 6px var(--shade));
 }

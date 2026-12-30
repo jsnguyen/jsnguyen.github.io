@@ -1,0 +1,72 @@
+/* Give the answer the full column and keep navigation to one line. */
+.studies[data-variant="chapters"] {
+    & h3 { font-size: clamp(1.8rem, 3vw, 2.4rem); }
+    & p { font-size: clamp(1.08rem, 1.75vw, 1.32rem); }
+    & .project-list { justify-content: space-between; gap: var(--label-gap); }
+    & select {
+        min-width: 0;
+        min-height: 44px;
+        padding-inline: var(--label-gap);
+        border: none;
+        background: var(--paper);
+        color: var(--accent);
+        font: inherit;
+        cursor: pointer;
+    }
+    & button { flex: none; }
+}
+
+/* Keep every question visible, with the selected answer directly below it. */
+.studies[data-variant="questions"] {
+    & article { display: contents; }
+    & figure {
+        grid-column: 1;
+        grid-row: 1 / span var(--questions);
+        align-self: start;
+    }
+    & article > div {
+        grid-column: 2;
+        align-self: start;
+    }
+    & p { max-width: 36rem; }
+    & article + article > div { border-top: 1px solid var(--rule); }
+    & h3 { font-size: clamp(1.08rem, 1.6vw, 1.35rem); text-box: normal; scroll-margin-top: var(--section-gap); }
+    & h3 button {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--item-gap);
+        width: 100%;
+        min-height: 44px;
+        padding-block: var(--item-gap);
+        text-align: left;
+        line-height: 1.25;
+    }
+    & h3 button::after {
+        content: "";
+        flex: none;
+        width: 0.4rem;
+        height: 0.4rem;
+        margin-right: var(--label-gap);
+        border-right: 1.5px solid;
+        border-bottom: 1.5px solid;
+        transform: rotate(45deg);
+    }
+    & [aria-expanded="true"] { color: var(--accent); cursor: default; }
+    & [aria-expanded="true"]::after { transform: rotate(225deg); }
+    & p:first-child { margin-top: 0; }
+    & article > div > div { padding-bottom: var(--section-gap); }
+
+    @media (min-width: 51.01rem) {
+        & article:first-child h3 button { padding-top: 0; align-items: baseline; }
+    }
+    @media (max-width: 51rem) {
+        & article { display: block; margin: 0; }
+        & figure { margin-bottom: var(--section-gap); }
+        & article:first-child h3 button { padding-top: 0; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        & figure, & article > div > div { animation: exposure 280ms ease-out; }
+        & h3 button::after { transition: transform 220ms ease; }
+    }
+}

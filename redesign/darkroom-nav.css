@@ -96,23 +96,13 @@ html.has-dock {
 .mast .dock { touch-action: pan-y pinch-zoom; }
 
 /* Keep the introduction compact on laptops. */
-@media (min-width: 51.01rem) {
-    .has-dock .mast { padding-block: 0.65rem; }
-    .has-dock .opening { padding-top: 0.3rem; }
-    .has-dock .bio { margin-top: 1.6rem; }
-}
-
 @media (min-width: 51.01rem) and (max-height: 51rem) {
-    .has-dock .bio { margin-top: 1.15rem; }
     .has-dock .intro h1 { font-size: clamp(3rem, min(5vw, 8.5vh), 4.25rem); }
-    .has-dock .intro h1 + p { margin-top: 0.55rem; }
     .has-dock .bio { font-size: 1rem; }
 }
 
 @media (min-width: 51.01rem) and (max-height: 47rem) {
     html.has-dock { --dock-gap: calc(0.75rem + env(safe-area-inset-bottom, 0px)); }
-    .has-dock .mast { padding-block: 0.35rem; }
-    .has-dock .bio { margin-top: 0.8rem; }
 }
 
 @media (max-width: 51rem) {
@@ -130,7 +120,6 @@ html.has-dock {
         background: linear-gradient(transparent, var(--paper) 76%);
         pointer-events: none;
     }
-    .has-dock .opening { padding-top: 1rem; }
     .mast .dock {
         width: min(31rem, calc(100% - 1.25rem));
         padding-inline: 0.3rem;

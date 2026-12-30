@@ -1,0 +1,134 @@
+.studies[data-layout="exposure"] {
+    grid-template-columns: 42% minmax(0, 1fr);
+    column-gap: var(--column-gap);
+    scroll-margin-top: var(--section-gap);
+
+    &:has(.project-list), &[data-variant="questions"] { display: grid; }
+    & h3 {
+        font-size: clamp(1.65rem, 2.65vw, 2.15rem);
+        line-height: 1.12;
+        text-box: trim-start cap alphabetic;
+    }
+    & p { margin-top: var(--item-gap); font-size: clamp(1.04rem, 1.45vw, 1.15rem); line-height: 1.5; }
+    & figure > button { display: block; width: 100%; cursor: zoom-in; border-radius: 0.625rem; }
+    & figure img { aspect-ratio: auto; }
+    & figure video { max-width: none; }
+    & figure video + img { display: none; }
+    & figcaption { margin-top: var(--label-gap); font-size: 0.96rem; color: var(--muted); }
+    & figcaption button { min-width: 3rem; min-height: 1.5rem; text-decoration: underline; }
+
+    @media (max-width: 51rem) {
+        grid-template-columns: minmax(0, 1fr);
+        & figcaption { font-size: 0.91rem; }
+    }
+}
+
+/* Share the desktop text row across projects so the longest answer fits. */
+.studies[data-layout="exposure"]:has(.project-list) {
+    @media (min-width: 51.01rem) {
+        grid-template-rows: max-content 1fr;
+    }
+
+    & article {
+        grid-area: 1 / 1 / 3 / 3;
+        grid-template: subgrid / subgrid;
+        gap: normal;
+        margin: 0;
+        align-items: start;
+    }
+    & article[inert] { opacity: 0; }
+    & article > div {
+        grid-area: 1 / 2;
+        max-width: 36rem;
+    }
+    & figure { grid-area: 1 / 1 / 3 / 2; }
+    & .project-list {
+        grid-area: 2 / 2;
+        z-index: 1;
+        align-self: start;
+        border-top: 1px solid var(--rule);
+        padding-top: var(--item-gap);
+        margin-top: var(--section-gap);
+    }
+
+    @media (max-width: 51rem) {
+        & article { grid-column: 1; }
+        & .project-list { grid-area: 3 / 1; }
+        &[data-variant] {
+            & figure { grid-area: 1 / 1; }
+            & article > div { grid-area: 2 / 1; margin-top: var(--section-gap); }
+            & article[inert] > div { contain: size; overflow: clip; }
+        }
+        &:not([data-variant]) {
+            /* Share the tallest article, then split any extra space around the photograph. */
+            & article { grid-template-rows: auto 1fr; row-gap: var(--section-gap); }
+            & article > div { grid-area: 1 / 1; }
+            & figure { grid-area: 2 / 1; align-self: center; }
+        }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        &.switching article { transition: opacity 350ms ease; }
+        &.switching article > div, &.switching figcaption {
+            transition: opacity 230ms 120ms ease-out, transform 320ms 60ms ease-out;
+        }
+        & article[inert] > div, & article[inert] figcaption { opacity: 0; transform: translateY(0.5rem); }
+        &.switching article[inert] > div, &.switching article[inert] figcaption { transition: opacity 110ms ease-in; }
+    }
+}
+
+.studies[data-layout="exposure"]:not([data-variant]) {
+    & .project-list { display: grid; }
+    & .project-list button {
+        display: flex;
+        align-items: center;
+        gap: var(--item-gap);
+        text-align: left;
+        font-size: 1rem;
+        min-height: 2.75rem;
+        line-height: 1.25;
+    }
+    & .project-list img, & button:disabled::before {
+        flex: none;
+        width: 2.25rem;
+        margin: 0;
+        aspect-ratio: 1;
+        border-radius: 0.27rem;
+    }
+    & button[aria-pressed="true"] { color: var(--accent); }
+    & button[aria-pressed="true"] img { outline: 1px solid; outline-offset: 3px; }
+    & button:disabled { cursor: default; color: var(--muted); }
+    & button:disabled::before { content: ""; box-sizing: border-box; border: 1px dashed var(--rule); }
+
+    @media (min-width: 51.01rem) {
+        /* Center the image itself across the answer and links. Keep the caption below it. */
+        &:has(.project-list) figure {
+            display: grid;
+            align-self: stretch;
+            grid-template-rows: 1fr auto 1fr;
+            align-items: start;
+            & button { grid-row: 2; }
+            & figcaption { grid-row: 3; }
+        }
+        & .project-list {
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--label-gap) var(--item-gap);
+            align-self: end;
+        }
+        & .project-list button { gap: var(--label-gap); }
+    }
+
+    @media (min-width: 51.01rem) and (max-width: 60rem) {
+        column-gap: var(--item-gap);
+        & h3 { font-size: 1.3rem; }
+        & p { font-size: 1rem; line-height: 1.3; margin-top: var(--label-gap); }
+        & figcaption { font-size: 0.91rem; line-height: 1.25; }
+        & .project-list { padding-top: var(--label-gap); margin-top: var(--item-gap); row-gap: 0; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        & .project-list button { transition: color 200ms ease; }
+        & .project-list img { transition: transform 220ms ease; }
+        & .project-list button:is(:hover, :focus-visible) img { transform: scale(1.05); }
+    }
+}

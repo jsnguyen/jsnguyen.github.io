@@ -68,6 +68,13 @@ iframe { position: absolute; inset: 0; transform-origin: top left; border: 0; ba
     }
 }
 
+@media (max-width: 40rem) {
+    header:has(#material:not([hidden])) h1 { display: none; }
+    .pages:has(#material:not([hidden])) { grid-column: 1 / -1; width: 100%; gap: 0.4rem; }
+    .pages select { min-width: 0; }
+    #open { white-space: nowrap; }
+}
+
 @media (max-width: 34rem) {
     header { grid-template-columns: 1fr 1fr; }
     h1, .pages { grid-column: 1 / -1; grid-row: 1; }

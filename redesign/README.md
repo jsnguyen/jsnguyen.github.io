@@ -2,7 +2,27 @@
 
 Open [the website](../index.html) at full size or [preview desktop and phone together](index.html). Both previews show the same page and scroll independently. The section menu opens the same section on both screens.
 
-The three research panels sit side by side on desktop. On a phone, swipe across the images or drag the strip in the preview. Open a photo to see the project notes. Swipe the bottom bar to change sections.
+Research opens with one large photograph. Choose a project to change the image and notes, or open the photograph to enlarge it. The list follows the order of the articles in `.studies`. Visitors who prefer reduced motion see the next project immediately.
+
+Open the [Research editor](research-editor.html) directly from this checkout. Switch between projects to edit several at once. **Copy prompt** collects just the changes. Paste it into chat and attach any new images named below the form. Drafts last for the current tab until you reload. The editor never uploads files or writes to the website.
+
+The four projects appear in a 2 × 2 grid on desktop and a vertical list on mobile. Write a question in the `h3` and a short topic name in `data-label`. Use as many paragraphs as needed for the answer. Update the image, alt text and `figcaption`. [exposure.css](exposure.css) and [exposure.js](exposure.js) control the layout and transitions.
+
+[Compare research layouts](research.html) using the section menu. These options fill any empty slots up to six with follow-up questions from the `#follow-ups` template. Each example reuses the photograph from the article named in `data-source`. The examples stay out of the default homepage.
+
+- [Carousel](index.html?research=carousel) shows the current topic and its neighbors. Click a photograph or use the arrow keys to rotate the wheel.
+- [Chapters](index.html?research=chapters) puts the topic menu and previous and next buttons on one line.
+- [Questions](index.html?research=questions) shows all the questions and opens one answer at a time.
+
+Adjust the spacing between sections, paragraphs, labels and columns at the top of [layouts.css](layouts.css).
+
+In Bookshelf, covers wrap on desktop. On a phone, swipe across the books or drag the strip in the preview. Open a cover to see the project notes and full image.
+
+Choose Walnut, Oak or Brushed aluminum beside Bookshelf to compare shelves on both screens. The full size link keeps your choice. The default is walnut. [shelf.css](shelf.css) styles the boards and [book.css](book.css) and [book.js](book.js) control the open book. The animated cover uses the same article and styles as the shelf copy.
+
+Use a small WebP in `redesign/covers/` for `src` and the original image path for `data-full`. The current covers fit within 480 × 480 pixels. Omit `data-full` to use the same image in both places.
+
+For video projects like Capella, use `data-video` with a VP9 WebM and put a matching still in `src`. The still is the thumbnail and poster. Selecting the project starts the muted loop unless the visitor prefers reduced motion. The caption has a play or pause button.
 
 ## Build the site locally
 
@@ -22,7 +42,7 @@ Darkroom uses [jSN](jsn.svg) by default. The drawing in [marks.js](marks.js) use
 
 The [favicon](favicon.svg) keeps the same lettering on a Cobalt tile in both modes. Its PNG copies are `favicon-96x96.png` and `apple-touch-icon.png` (180 × 180).
 
-Adjust the corner radii for images, controls and the floating navigation bar in [darkroom-corners.css](darkroom-corners.css). Keep new research images and movies inside a `<span class="media-frame">` for the gallery layout.
+Adjust the corner radii for images, controls and the floating navigation bar in [darkroom-corners.css](darkroom-corners.css). Keep each research image and caption inside a `<figure class="media-frame">`.
 
 ## Compare colors
 

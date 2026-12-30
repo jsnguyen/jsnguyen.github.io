@@ -23,9 +23,24 @@
         <div class="pages">
             <select aria-label="Section">
                 <option value="home">Home</option>
-                <option value="projects">Research</option>
+                <optgroup label="Research">
+                    <option value="exposure">Photograph</option>
+                    <option value="carousel">Carousel</option>
+                    <option value="chapters">Chapters</option>
+                    <option value="questions">Questions</option>
+                </optgroup>
+                <optgroup label="Earlier layouts">
+                    <option value="index">Index</option>
+                    <option value="reader">Reader</option>
+                    <option value="shelf">Bookshelf</option>
+                </optgroup>
                 <option value="publications">Publications</option>
                 <option value="community">Community</option>
+            </select>
+            <select id="material" aria-label="Shelf material" hidden>
+                <option value="walnut">Walnut</option>
+                <option value="oak">Oak</option>
+                <option value="aluminum">Brushed aluminum</option>
             </select>
             <a id="open" href="../index.html" target="_blank" rel="noopener">Open full size</a>
         </div>

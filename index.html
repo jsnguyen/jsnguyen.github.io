@@ -15,6 +15,17 @@
     <link rel="stylesheet" href="redesign/shadows.css">
     <link rel="stylesheet" href="redesign/picker.css">
     <link rel="stylesheet" href="redesign/layouts.css">
+    <link rel="stylesheet" href="redesign/hr8799.css">
+    <link rel="stylesheet" href="redesign/research.css">
+    <link rel="stylesheet" href="redesign/shelf.css">
+    <link rel="stylesheet" href="redesign/book.css">
+    <script src="redesign/book.js" defer></script>
+    <link rel="stylesheet" href="redesign/exposure.css">
+    <link rel="stylesheet" href="redesign/carousel.css">
+    <link rel="stylesheet" href="redesign/questions.css">
+    <script src="redesign/carousel.js" defer></script>
+    <script src="redesign/questions.js" defer></script>
+    <script src="redesign/exposure.js" defer></script>
     <link rel="stylesheet" href="redesign/scix.css">
     <link rel="stylesheet" href="redesign/publications.css">
     <script src="redesign/picker.js"></script>
@@ -23,6 +34,8 @@
     <script src="redesign/interactions.js" defer></script>
     <script src="redesign/darkroom-nav.js" defer></script>
     <script src="redesign/footer-orbit.js" defer></script>
+    <script src="redesign/hr8799-orbits.js" defer></script>
+    <script src="redesign/hr8799.js" defer></script>
     <script src="redesign/email.js" defer></script>
 </head>
 
@@ -61,46 +74,99 @@
                         <!-- Add a link to your CV here once the file is in place. -->
                     </div>
                 </div>
+                <button class="system-map" title="Drag or use arrow keys to rotate. Click to pause or play." hidden type="button" aria-label="Pause HR 8799 flythrough">
+                    <canvas width="480" height="288" aria-hidden="true"></canvas>
+                </button>
             </div>
 
             <section class="research" aria-labelledby="projects">
                 <div class="project-index">
                     <h2 id="projects">Research</h2>
                 </div>
-                <div class="studies">
+                <div class="studies" data-layout="exposure">
                     <article id="mid-ir">
                         <div>
-                            <h3>The thermal background at Keck</h3>
-                            <p>This is a blank patch of sky. In the thermal infrared, the telescope itself glows.
-                                I traced some of these patterns to dust on a rotating mirror and a misaligned pupil mask.</p>
+                            <h3 data-label="Keck Thermal Background">Where does the thermal background come from?</h3>
+                            <p>Young giant planets have a much more favorable contrasts at longer wavelengths (>4 μm), making them easier to detect in certain scenarios. However, at these long wavelengths, we also see the blackbody emission of  components throughout the telescope. The sum of emission from each component of the telescopes creates a pervasive systematic: the thermal background. This systematic makes it difficult to perform high contrast imaging and ultimately limits the signal-to-noise of the planets.</p>
+                            <p>On Keck II using <a href="https://www2.keck.hawaii.edu/inst/nirc2/">NIRC2</a>, I traced some of these patterns to dust on a rotating mirror and a misaligned pupil mask and found that the atmospheric component of the thermal background was significantly weaker in strength than internal instrument emission. <a href="https://doi.org/10.1088/1538-3873/ae015f">This study</a> also informed best-practice strategies for ground-based thermal infrared imaging.</p>
                         </div>
-                        <span class="media-frame">
-                            <img src="redesign/keck-sky.png" alt="Bright and dark patches across a thermal infrared exposure of blank sky taken with Keck’s NIRC2 camera" width="915" height="924">
-                        </span>
+                        <figure class="media-frame">
+                            <img src="redesign/covers/keck-sky.webp" data-full="redesign/keck-sky.png"
+                                alt="Bright and dark patches across a thermal infrared exposure of blank sky taken with Keck’s NIRC2 camera" width="915" height="924">
+                            <figcaption>Keck II / NIRC2 Imaging, M-band (~4.7 μm).</figcaption>
+                        </figure>
                     </article>
 
                     <article id="keck">
                         <div>
-                            <h3>Understanding Keck’s adaptive optics</h3>
-                            <p>I wrote software to sharpen images at Keck.
-                                Now I’m comparing what a star looks like in ORKID, Keck’s visible light camera, with what my simulations predict.</p>
+                            <h3 data-label="Keck Image Sharpening">How can we best correct for non-common path aberrations?</h3>
+                            <p>Even with the highest quality optics, there will always be optical imperfections on the surface. These originate from manufacturing defects, thermal changes, small internal stresses on the optics, and small air current movements within the optical system. The wavefront sensor cannot see these differences (and therefore cannot correct for them) when the beam path of the telescope diverges between the wavefront sensor and science path. The sum of these effects is the non-common path aberration in the system.</p>
+                            <p>I adapted preexisting code<sup>*</sup> and wrote operational software to improve the non-common path aberration correction, called <a href="https://doi.org/10.1117/12.3105296">image sharpening</a>, at Keck using a two-stage image phase retrieval algorithm.</p>
+                            <p role="doc-footnote"><small>*Much of this was a continuation of work from <a href="https://jashcraf.github.io/">Jaren Ashcraft</a>.</small></p>
                         </div>
-                        <span class="media-frame">
-                            <img src="images/wfe_plot.png" alt="A wavefront map of Keck’s segmented pupil" width="984" height="984">
-                        </span>
+                        <figure class="media-frame">
+                            <img src="redesign/covers/wfe_plot.webp" data-full="images/wfe_plot.png"
+                                alt="A wavefront map of Keck’s segmented pupil" width="984" height="984">
+                            <figcaption>Simualted wavefront error across Keck’s primary mirror.</figcaption>
+                        </figure>
                     </article>
 
                     <article id="pyramid">
                         <div>
-                            <h3>Building the Gemini Planet Imager</h3>
-                            <p>I helped align and test the new pyramid wavefront sensor for GPI 2.0.
-                                I also ran simulations to find out how faint a star we could use to guide the adaptive optics system.</p>
+                            <h3 data-label="Gemini Planet Imager 2.0">How faint can a guide star be?</h3>
+                            <p>The <a href="https://www2.gemini.edu/instrumentation/future-instruments/gpi2">Gemini Planet Imager 2.0</a> is a purpose-built direct imaging instrument using extreme adaptive optics to search for new planets. It features a new infrared pyramid wavefront sensor to improve the performance of the instrument on fainter targets. Furthermore, it is being moved to the northern hemisphere to go on <a href="https://www2.gemini.edu/observing/telescopes-and-sites">Gemini North</a>, covering a new population of stars not visible from its original location in the southern hemisphere.</p>
+                            <p>I helped build, align, and test the wavefront sensor for the Gemini Planet Imager upgrade. I also developed a simulation suite showing how it would perform with fainter guide stars and new coronagraph designs.</p>
                         </div>
-                        <span class="media-frame">
-                            <img src="images/prism.jpg" alt="The pyramid optic illuminated in orange on the GPI 2.0 bench" width="900" height="900">
-                        </span>
+                        <figure class="media-frame">
+                            <img src="redesign/covers/prism.webp" data-full="images/prism.jpg"
+                                alt="The pyramid optic illuminated in orange on the GPI 2.0 bench" width="900" height="900">
+                            <figcaption>The pyramid optic on the GPI 2.0 bench.</figcaption>
+                        </figure>
+                    </article>
+
+                    <article id="project-4">
+                        <div>
+                            <h3 data-label="Visible Light Imaging With ORKID">How can we utilize wavefront sensor telemetry with visible light imaging?</h3>
+                            <p>The <a href="https://www2.keck.hawaii.edu/inst/ao/orkid/index.html">ORKID</a> visible light camera on Keck is capable of near-diffraction limited imaging thanks to the new <a href="https://www2.keck.hawaii.edu/inst/ao/Haka_pre.html">HAKA</a> high-order deformable mirror upgrade. At short visible wavelengths, the angular resolution of the instrument is very high (6.5 mas/px at 650 nm, Hα) , enabling moderate contrast science cases such as tight binaries, and bright companions.</p>
+                            <p>I'm working on developing a differentiable optical model that combines ORKID data and wavefront sensor telemetry to improve the efficacy of post-processing techniques. Additionally, I'm also developing techniques for performing fast focal plane wavefront sensing to improve the overall AO correction for both ORKID itself, and also other NIR imagers.</p>
+                        </div>
+                        <figure class="media-frame">
+                            <img src="redesign/covers/capella.webp" data-video="images/capella.webm"
+                                alt="A visible light sequence of the tight binary Capella with a non-redundant mask on ORKID." width="480" height="480">
+                            <figcaption>Capella with an NRM on ORKID.</figcaption>
+                        </figure>
                     </article>
                 </div>
+
+                <!-- Follow-up questions for the six-position layout previews only. -->
+                <template id="follow-ups">
+                    <article id="mirror-rotation" data-source="mid-ir">
+                        <div>
+                            <h3 data-label="Mirror rotation">How do you tell which mirror is dusty?</h3>
+                            <p>One clue is what moves. Imagine taking two images of blank sky with the mirror at different angles.
+                                If a patch of dust on that mirror is responsible for a feature, where should the feature end up in the second image?</p>
+                            <p>I could use that prediction to look for patterns that follow the mirror and separate them from ones that stay put on the detector.</p>
+                        </div>
+                    </article>
+                    <article id="starlight" data-source="keck">
+                        <div>
+                            <h3 data-label="Starlight">What happens if one mirror is a little too high?</h3>
+                            <p>Light that reflects off that segment travels a slightly different distance than light from its neighbors.
+                                When the beams meet, some of the starlight ends up somewhere else in the image.</p>
+                            <p>In a simulation I can move just one segment at a time. Could I work backwards from an image of a star
+                                and tell which segment moved?</p>
+                        </div>
+                    </article>
+                    <article id="guide-stars" data-source="pyramid">
+                        <div>
+                            <h3 data-label="Guide stars">Why not just take a longer exposure?</h3>
+                            <p>If a guide star is faint, a longer exposure gives the wavefront sensor more light to work with.
+                                The trouble is that the atmosphere keeps changing while we collect that light.</p>
+                            <p>One way to explore that tradeoff is to simulate the same star on the same night and change only
+                                how often the sensor takes a measurement. Which setting gives the sharpest image?</p>
+                        </div>
+                    </article>
+                </template>
             </section>
         </div>
 
@@ -118,7 +184,6 @@
                 <header class="publications-heading">
                     <h2>Publications</h2>
                     <a class="scix" href="https://scixplorer.org/search?d=general&amp;fq=%7B%21type%3Daqp+v%3D%24fq_author%7D&amp;fq_author=(author_facet_hier%3A%220%5C%2FNguyen%2C+J%22)+AND+(author_facet_hier%3A%221%5C%2FNguyen%2C+J%5C%2FNguyen%2C+Jayke+S%22+OR+author_facet_hier%3A%221%5C%2FNguyen%2C+J%5C%2FNguyen%2C+Jayke%22+OR+author_facet_hier%3A%221%5C%2FNguyen%2C+J%5C%2FNguyen%2C+J++S%22)&amp;n=10&amp;p=1&amp;q=Jayke+Nguyen&amp;sort=date+desc">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg>
                         <span>My publications on SciX</span>
                     </a>
                 </header>

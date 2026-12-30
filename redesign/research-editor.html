@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" data-palette="cobalt" data-mode="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Research editor · jayke.io</title>
+    <link rel="icon" href="favicon.svg">
+    <link rel="stylesheet" href="base.css">
+    <link rel="stylesheet" href="palettes.css">
+    <link rel="stylesheet" href="research-editor.css">
+    <script src="research-editor.js" defer></script>
+</head>
+<body>
+    <header>
+        <h1>Research editor</h1>
+        <a href="../index.html#projects" target="_blank" rel="noopener">View homepage</a>
+    </header>
+    <p id="loading">Loading projects from the homepage…</p>
+    <main hidden>
+        <div id="projects" role="group" aria-label="Choose a project"></div>
+        <form autocomplete="off">
+            <div>
+                <div class="photo">
+                    <img id="preview" alt="">
+                    <span>No photograph yet</span>
+                </div>
+                <div class="actions">
+                    <button type="button" id="choose">Choose image</button>
+                    <input hidden type="file" accept="image/*" id="file">
+                    <button type="button" id="restore" hidden>Undo image change</button>
+                </div>
+                <p id="filename"></p>
+                <label>Caption<input name="caption" placeholder="Instrument, date or image credit"></label>
+                <label>Alt text<textarea name="alt" rows="3" placeholder="Describe the image for screen readers"></textarea></label>
+            </div>
+            <div>
+                <label>Short title<input name="label" placeholder="Shown beside the thumbnail"></label>
+                <label>Question or heading<textarea name="title" rows="2" placeholder="What are you investigating?"></textarea></label>
+                <label>Research text<textarea name="text" rows="9" placeholder="Write your answer here. Leave a blank line between paragraphs."></textarea></label>
+                <div class="actions">
+                    <span>Leave a blank line between paragraphs.</span>
+                    <button type="button" id="reset" disabled>Reset project</button>
+                </div>
+            </div>
+        </form>
+        <footer>
+            <div>
+                <p id="status" role="status"></p>
+                <p>Edits stay in this tab. Paste the prompt into chat to apply them.</p>
+                <p id="attachments" hidden></p>
+            </div>
+            <button type="button" id="copy" disabled>Copy prompt</button>
+        </footer>
+        <details>
+            <summary>Preview prompt</summary>
+            <textarea id="prompt" aria-label="Generated prompt" readonly rows="10"></textarea>
+        </details>
+    </main>
+    <iframe id="source" hidden title="Homepage research source"></iframe>
+</body>
+</html>

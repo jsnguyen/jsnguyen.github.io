@@ -99,8 +99,8 @@ function add_logo_shine(svg) {
                 <stop stop-color="currentColor"/>
                 <stop offset="0.5" stop-color="color-mix(in srgb, currentColor, white var(--shine))"/>
                 <stop offset="1" stop-color="currentColor"/>
-                <animateTransform attributeName="gradientTransform" type="translate" dur="9s" repeatCount="indefinite"
-                    values="-24 0; 84 0; 84 0" keyTimes="0; 0.22; 1"/>
+                <animateTransform attributeName="gradientTransform" type="translate" dur="6s" repeatCount="indefinite"
+                    values="-24 0; 84 0; 84 0" keyTimes="0; 0.33; 1"/>
             </linearGradient>
         </defs>`);
 }

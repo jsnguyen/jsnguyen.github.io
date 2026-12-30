@@ -1,0 +1,67 @@
+/* One board per row. Only the chosen grain is fetched. */
+.research {
+    container: research / inline-size;
+    position: relative;
+    isolation: isolate;
+    --grain: url("materials/walnut.webp");
+    --timber: #8f5c3e;
+    --glint: linear-gradient(100deg, #fff1, transparent 45%, #0001);
+
+    [data-material="oak"] & {
+        --grain: url("materials/oak.webp");
+        --timber: #d5b181;
+    }
+    [data-material="aluminum"] & {
+        --grain: url("materials/aluminum.webp");
+        --timber: #abb3bc;
+        --glint: linear-gradient(105deg, #0003, #fff7 21%, transparent 34%, #0003 58%, #fff6 80%, #0002);
+    }
+}
+
+html[data-design="darkroom"] .studies[data-layout="shelf"] {
+    padding: 0.5rem 1rem 3rem;
+    margin-inline: -1rem;
+    row-gap: 3.5rem;
+    scroll-padding-inline: 1rem;
+    & article { scroll-margin: 0; }
+    & article.borrowed { visibility: hidden; }
+    & article.borrowed::after { visibility: visible; }
+}
+
+.research:has(.studies[data-layout="shelf"])::after,
+.studies[data-layout="shelf"] article::after {
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+    left: -1rem;
+    width: calc(100cqw + 2rem);
+    height: 30px;
+    border-radius: 2px 2px 3px 3px;
+    clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 10px, 100% 200%, 0 200%, 0 10px);
+    background:
+        linear-gradient(#0005, #fff2 6px, #fff4 9px, #fffa 10px, #0003 11px, transparent 14px, #0002 26px, #0007 29px),
+        var(--glint), var(--grain) 0 0 / 384px 10px repeat-x,
+        var(--grain) 0 10px / 384px 20px repeat-x var(--timber);
+    box-shadow: inset 1px 0 #fff3, inset -1px 0 #0003, 0 2px 4px #0004, 0 12px 16px -6px var(--shade);
+}
+
+/* At the site's maximum width, three or four 14rem books fit with 1.5rem gaps. */
+@media (min-width: 51.01rem) {
+    .studies[data-layout="shelf"] article::after { top: calc(100% + 2px); }
+    @container research (width < 60.5rem) {
+        .studies[data-layout="shelf"] article:nth-child(3n + 1)::after { content: ""; }
+    }
+    @container research (width >= 60.5rem) {
+        .studies[data-layout="shelf"] article:nth-child(4n + 1)::after { content: ""; }
+    }
+}
+
+/* Keep the board still as the books scroll on phones. */
+@media (max-width: 51rem) {
+    .research:has(.studies[data-layout="shelf"])::after {
+        content: "";
+        width: calc(100% + 2rem);
+        bottom: 22px;
+    }
+    .studies[data-layout="shelf"] { scrollbar-width: none; }
+}

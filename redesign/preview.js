@@ -1,7 +1,13 @@
 // Apply colors before first paint. The dock adds its own Home link during load.
 const initial_colors = read_colors();
-const logo = new URLSearchParams(location.search).get("logo");
+const preview_params = new URLSearchParams(location.search);
+const logo = preview_params.get("logo");
 Object.assign(document.documentElement.dataset, initial_colors);
+set_shelf_material(preview_params.get("material"));
+
+function set_shelf_material(material) {
+    if (["walnut", "oak", "aluminum"].includes(material)) document.documentElement.dataset.material = material;
+}
 
 function apply_colors(colors) {
     Object.assign(document.documentElement.dataset, colors);
@@ -84,6 +90,7 @@ document.addEventListener("DOMContentLoaded", () => {
         // Local files can report "file://" for location but "null" for a message.
         const local_file = location.protocol === "file:" && event.origin === "null";
         if (event.origin !== location.origin && !local_file) return;
+        set_shelf_material(event.data.material);
         const colors = read_colors(new URLSearchParams(event.data));
         apply_colors(colors);
     });

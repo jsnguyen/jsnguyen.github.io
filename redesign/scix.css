@@ -1,21 +1,10 @@
 /* Logo by SciX, https://scixplorer.org/scixhelp/logos-scix/ (CC BY). */
-#publications { align-items: center; padding-block: 1.5rem; }
+#publications { align-items: center; }
 #publications .scix {
     display: inline-flex;
     align-items: center;
     gap: 0.45em;
     min-height: 44px;
-}
-#publications .scix svg {
-    order: -1;
-    flex: none;
-    width: 1.4em;
-    height: 1.4em;
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 1.6;
-    stroke-linecap: round;
-    stroke-linejoin: round;
 }
 #publications .scix::before {
     content: "";

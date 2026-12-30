@@ -1,0 +1,67 @@
+.studies[data-variant="carousel"] .project-list {
+    --radius: min(4rem, 18cqi);
+    container-type: inline-size;
+    position: relative;
+    height: 11rem;
+
+    &::before {
+        content: "";
+        position: absolute;
+        left: 22px;
+        top: 50%;
+        translate: 0 -50%;
+        width: calc(2 * var(--radius));
+        aspect-ratio: 1;
+        border: 1px solid var(--rule);
+        box-sizing: border-box;
+        border-radius: 50%;
+    }
+    & button {
+        position: absolute;
+        display: grid;
+        place-items: center;
+        left: var(--radius);
+        top: 50%;
+        translate: 0 -50%;
+        transform: rotate(var(--angle)) translateX(var(--radius)) rotate(calc(-1 * var(--angle)));
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        color: var(--muted);
+        text-align: left;
+        font-size: clamp(1rem, 4cqi, 1.21rem);
+        line-height: 1.2;
+    }
+    & img {
+        width: 34px;
+        height: 34px;
+        object-fit: cover;
+        margin: auto;
+        border-radius: 50%;
+        box-shadow: none;
+    }
+    & span {
+        position: absolute;
+        top: 0;
+        left: 100%;
+        padding-left: 0.5rem;
+        width: max-content;
+        max-width: calc(100cqi - 2 * var(--radius) - 44px);
+        min-height: 100%;
+        display: flex;
+        align-items: center;
+        opacity: 0;
+        pointer-events: none;
+    }
+    & [data-labeled] span { opacity: 1; pointer-events: auto; }
+    & button:is(:hover, :focus-visible) { color: var(--ink); }
+    & button:hover img { outline: 1px solid; outline-offset: 3px; }
+    & button[aria-pressed="true"] { color: var(--accent); }
+    & button[aria-pressed="true"] img { outline: 2px solid; outline-offset: 3px; }
+
+    @media (prefers-reduced-motion: no-preference) {
+        & button { transition: transform 380ms ease, color 200ms ease; }
+        & span { transition: opacity 90ms ease; }
+        & [data-labeled] span { transition: opacity 180ms 150ms ease; }
+    }
+}

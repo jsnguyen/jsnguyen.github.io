@@ -1,0 +1,97 @@
+/* Research layout studies. Remove this stylesheet to restore the strip. */
+html[data-design="darkroom"] .studies:is([data-layout="index"], [data-layout="reader"]) {
+    display: block;
+    padding: 0;
+    margin: 0;
+    overflow: visible;
+
+    & article {
+        flex-direction: row-reverse;
+        align-items: center;
+        justify-content: end;
+        padding: 0.65rem 0.35rem;
+        border-bottom: 1px solid var(--rule);
+    }
+    & article:is(:hover, :focus-within) { color: var(--accent); }
+    & .media-frame { flex: none; width: clamp(3rem, 6vw, 4rem); }
+    & img { border-radius: 0.2rem; box-shadow: none; }
+    & button::before { font-variant-numeric: tabular-nums; }
+    & article::after { content: "↗"; margin-left: auto; order: -1; color: var(--accent); }
+}
+
+@media (min-width: 51.01rem) {
+    html[data-design="darkroom"] .studies[data-layout="reader"] {
+        position: relative;
+        padding-left: 19rem;
+        grid-auto-rows: 1fr;
+        min-height: 17rem;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0;
+
+        /* Anchor every photograph to the reader, independent of its row. */
+        & article { position: static; padding: 0; }
+        & article > div { position: relative; flex: 1; display: grid; align-items: center; align-self: stretch; padding: 0.65rem 0.35rem; }
+        & .media-frame { position: absolute; left: 0; top: 0; width: 17rem; pointer-events: none; visibility: hidden; }
+        & img { max-height: none; }
+        &:not(:has(article:is(:hover, :focus-within))) article:first-child .media-frame,
+        & article:hover .media-frame,
+        &:not(:has(article:hover)) article:focus-within .media-frame { visibility: visible; }
+    }
+}
+
+html[data-design="darkroom"] .studies[data-layout="shelf"] {
+    grid-template-columns: repeat(auto-fill, 14rem);
+    gap: 2rem 1.5rem;
+    & article { margin-bottom: 6px; }
+    & button:hover { color: var(--ink); }
+    @media (max-width: 51rem) {
+        grid-template-columns: none;
+        grid-auto-columns: min(78%, 14rem);
+    }
+}
+
+/* Keep the print, binding and inset photograph identical during the lift. */
+html[data-design="darkroom"] :is(.studies[data-layout="shelf"], .book .hinge) > article {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.5rem 1rem 1.25rem 1.6rem;
+    min-height: 19rem;
+    border-radius: 7px 4px 4px 7px;
+    background:
+        linear-gradient(90deg, #0006, #fff3 3px, transparent 9px, #0005 13px, #fff2 15px, transparent 17px),
+        linear-gradient(125deg, #fff1, transparent 50%, #0001), var(--binding);
+    box-shadow: inset 0 1px #fff3, inset -1px -1px #0003, 0 9px 4px -3px var(--shade), 0 12px 18px -8px var(--shade);
+
+    & h3 { margin: 0; font-size: clamp(1.04rem, 1.45vw, 1.15rem); }
+    & button { display: block; text-align: left; line-height: 1.25; gap: normal; }
+    & button::before { content: none; }
+    & p { display: none; }
+    & img {
+        width: 100%;
+        aspect-ratio: 1;
+        max-height: none;
+        object-fit: cover;
+        border-radius: 1px;
+        box-shadow: 0 1px #fff3, 0 -1px #0004;
+    }
+}
+
+.studies[data-layout="shelf"], dialog.book {
+    --binding: color-mix(in srgb, var(--accent) 18%, var(--paper));
+    --pages: repeating-linear-gradient(#bcb6a8 0 1px, #ede9df 1px 2px);
+}
+
+/* The page block stays with the back board as the front swings open. */
+.studies[data-layout="shelf"] article::before, .book .back-board::after {
+    content: "";
+    position: absolute;
+    inset: 100% 2px auto 3px;
+    height: 5px;
+    border-radius: 0 0 2px 5px;
+    border-left: 6px solid var(--binding);
+    background: var(--pages);
+    box-shadow: 0 2px var(--binding);
+}
