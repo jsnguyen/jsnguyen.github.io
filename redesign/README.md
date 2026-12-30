@@ -20,7 +20,7 @@ In Bookshelf, covers wrap on desktop. On a phone, swipe across the books or drag
 
 Choose Walnut, Oak or Brushed aluminum beside Bookshelf to compare shelves on both screens. The full size link keeps your choice. The default is walnut. [shelf.css](shelf.css) styles the boards and [book.css](book.css) and [book.js](book.js) control the open book. The animated cover uses the same article and styles as the shelf copy.
 
-Use a small WebP in `redesign/covers/` for `src` and the original image path for `data-full`. The current covers fit within 480 × 480 pixels. Omit `data-full` to use the same image in both places.
+Use a small WebP in `redesign/covers/` for `src` and the original image path for `data-full`. The first project uses `srcset` instead so the browser downloads just one size on arrival. Keep the larger WebP in `src` for the enlarged view.
 
 For video projects like Capella, use `data-video` with a VP9 WebM and put a matching still in `src`. The still is the thumbnail and poster. Selecting the project starts the muted loop unless the visitor prefers reduced motion. The caption has a play or pause button.
 

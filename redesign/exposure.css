@@ -77,6 +77,23 @@
     }
 }
 
+@media (min-width: 51.01rem) {
+    /* Include the heading in the photo's span. Match the space above Publications. */
+    .research:has(.studies[data-layout="exposure"]:not([data-variant]) .project-list) {
+        display: grid;
+        grid-template-rows: max-content max-content 1fr;
+        & .project-index { grid-area: 1 / 1; z-index: 1; }
+        & .studies {
+            grid-area: 1 / 1 / -1;
+            grid-template-rows: subgrid;
+            margin-top: var(--section-gap);
+        }
+        & article, & figure { grid-row: 1 / -1; }
+        & article > div { grid-row: 2; }
+        & .project-list { grid-row: 3; }
+    }
+}
+
 .studies[data-layout="exposure"]:not([data-variant]) {
     & .project-list { display: grid; }
     & .project-list button {
@@ -101,7 +118,7 @@
     & button:disabled::before { content: ""; box-sizing: border-box; border: 1px dashed var(--rule); }
 
     @media (min-width: 51.01rem) {
-        /* Center the image itself across the answer and links. Keep the caption below it. */
+        /* The caption sits below the centered image without shifting it. */
         &:has(.project-list) figure {
             display: grid;
             align-self: stretch;

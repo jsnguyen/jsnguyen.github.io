@@ -76,6 +76,8 @@ function setup_contact_sheet() {
             move_video(video, frame, true);
         } else {
             const image = project.querySelector("img").cloneNode();
+            // The dialog uses the full source regardless of the gallery column width.
+            image.removeAttribute("srcset");
             frame.replaceChildren(image);
             load_full_image(image);
         }
