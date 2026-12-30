@@ -4,6 +4,7 @@ import {renderEmptyPlot} from './empty-plot.js';
 import {createTargetHistory} from './history.js';
 import {createStarlist} from './starlist.js';
 import {createTargetSearch} from './target-search.js';
+import {fetchCoordinates} from './resolver.js';
 import {createPlotTargets} from './plot-targets.js';
 import {createYearScrubber} from './year-scrubber.js';
 
@@ -228,44 +229,6 @@ function replotDate() {
     } catch {
         makePlot(false);
     }
-}
-
-function resolverCoordinates(ra, dec) {
-    if (!ra?.trim() || !dec?.trim()) return null;
-    const raHours = Number(ra) / 15;
-    const decDegrees = Number(dec);
-    if (!Number.isFinite(raHours) || !Number.isFinite(decDegrees) || raHours < 0 || raHours >= 24 || Math.abs(decDegrees) > 90) return null;
-    return {ra: raHours, dec: decDegrees};
-}
-
-async function fetchCoordinates(name, signal) {
-    const query = '~A?' + encodeURIComponent(name);
-    const mirror = 'https://vizier.cfa.harvard.edu/viz-bin/nph-sesame/';
-    const cds = 'https://cds.unistra.fr/cgi-bin/nph-sesame/';
-    for (const [endpoint, format] of [[mirror, '-ox/'], [mirror, ''], [cds, '']]) {
-        try {
-            const attempt = AbortSignal.any([signal, AbortSignal.timeout(5000)]);
-            const response = await fetch(endpoint + format + query, {signal: attempt});
-            if (!response.ok) throw new Error('The target resolver is unavailable.');
-            const body = await response.text();
-            if (format) {
-                const xml = new DOMParser().parseFromString(body, 'application/xml');
-                for (const resolver of xml.querySelectorAll('Resolver')) {
-                    const coords = resolverCoordinates(resolver.querySelector('jradeg')?.textContent, resolver.querySelector('jdedeg')?.textContent);
-                    if (coords) return coords;
-                }
-            } else {
-                for (const line of body.split('\n')) {
-                    const match = /^%J\s+(\S+)\s+(\S+)/.exec(line);
-                    const coords = match && resolverCoordinates(match[1], match[2]);
-                    if (coords) return coords;
-                }
-            }
-        } catch (error) {
-            if (signal.aborted) throw error;
-        }
-    }
-    throw new Error('Target name not found.');
 }
 
 function cancelLookup() {
